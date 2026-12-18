@@ -15,19 +15,19 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/landlock"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/zebracherry/ruru/landlock"
+	"github.com/zebracherry/ruru/sandbox"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
 // SandboxInteractiveShellEnv opts a deployment into tmux-backed interactive
-// PTY tools (shell_open/send/read/close/list) inside ARTEX_SANDBOX=required
+// PTY tools (shell_open/send/read/close/list) inside RURU_SANDBOX=required
 // worker containers. Off by default so sandbox deployments keep the Bash-only
 // interception surface unless an operator explicitly opts in.
-const SandboxInteractiveShellEnv = "ARTEX_SANDBOX_INTERACTIVE_SHELL"
+const SandboxInteractiveShellEnv = "RURU_SANDBOX_INTERACTIVE_SHELL"
 
-// SandboxInteractiveShellEnabled reports whether ARTEX_SANDBOX_INTERACTIVE_SHELL
+// SandboxInteractiveShellEnabled reports whether RURU_SANDBOX_INTERACTIVE_SHELL
 // is explicitly enabled (1/true/on/yes, case-insensitive).
 func SandboxInteractiveShellEnabled() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(SandboxInteractiveShellEnv))) {
@@ -113,10 +113,10 @@ func SandboxShellSessionTools() []actool.CoreTool {
 
 func sandboxShellSocket(taskID string) string {
 	if sandboxShellTaskIDRe.MatchString(taskID) {
-		return "/tmp/artex-shell-" + taskID + ".sock"
+		return "/tmp/ruru-shell-" + taskID + ".sock"
 	}
 	sum := sha256.Sum256([]byte(taskID))
-	return "/tmp/artex-shell-" + hex.EncodeToString(sum[:8]) + ".sock"
+	return "/tmp/ruru-shell-" + hex.EncodeToString(sum[:8]) + ".sock"
 }
 
 // exactSessionTarget returns tmux's exact-match session selector ("=s1"),
@@ -131,7 +131,7 @@ func sandboxShellContext(ctx context.Context) (SandboxRunInfo, string, error) {
 		return SandboxRunInfo{}, "", errors.New("interactive shell is globally disabled (AGENT_CORE_DISABLE_INTERACTIVE_SHELL)")
 	}
 	if !SandboxRequired() {
-		return SandboxRunInfo{}, "", errors.New("sandbox interactive shell requires ARTEX_SANDBOX=required")
+		return SandboxRunInfo{}, "", errors.New("sandbox interactive shell requires RURU_SANDBOX=required")
 	}
 	info, ok := SandboxRunInfoFromContext(ctx)
 	if !ok || info.TaskID == "" {

@@ -26,8 +26,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/config"
+	"github.com/zebracherry/ruru/db"
 	shsyntax "mvdan.cc/sh/v3/syntax"
 )
 

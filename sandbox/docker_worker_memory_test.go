@@ -41,7 +41,7 @@ func workerMemoryLimit(t *testing.T, cfg DockerConfig) int64 {
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == http.MethodPost && r.URL.Path == "/containers/create":
 			name := r.URL.Query().Get("name")
-			if strings.HasPrefix(name, "artex-worker-") {
+			if strings.HasPrefix(name, "ruru-worker-") {
 				var spec struct {
 					HostConfig struct {
 						Memory int64
@@ -99,12 +99,12 @@ func TestComposeWorkerMemory(t *testing.T) {
 			if err := yaml.Unmarshal(raw, &project); err != nil {
 				t.Fatal(err)
 			}
-			const want = "${ARTEX_WORKER_MEMORY_MIB:-}"
-			if got := project.Services["artex-runner"].Environment[EnvWorkerMemoryMiB]; got != want {
-				t.Errorf("artex-runner %s = %q, want %q", EnvWorkerMemoryMiB, got, want)
+			const want = "${RURU_WORKER_MEMORY_MIB:-}"
+			if got := project.Services["ruru-runner"].Environment[EnvWorkerMemoryMiB]; got != want {
+				t.Errorf("ruru-runner %s = %q, want %q", EnvWorkerMemoryMiB, got, want)
 			}
 			for name, svc := range project.Services {
-				if _, ok := svc.Environment[EnvWorkerMemoryMiB]; ok && name != "artex-runner" {
+				if _, ok := svc.Environment[EnvWorkerMemoryMiB]; ok && name != "ruru-runner" {
 					t.Errorf("unexpected %s on %s", EnvWorkerMemoryMiB, name)
 				}
 			}

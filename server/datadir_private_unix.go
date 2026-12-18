@@ -11,7 +11,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/zebracherry/ruru/traffic"
 )
 
 // LockDownPrivateDataDirs keeps the traffic index, transcripts and noa

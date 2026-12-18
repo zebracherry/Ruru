@@ -62,7 +62,7 @@ func TestFindingWorkflowStripsExecutionAndProbingToolsFromReporter(t *testing.T)
 func TestAssembleChatToolsBlocksWebFetchForReporter(t *testing.T) {
 	prevSandbox := CurrentSandboxExecutor()
 	t.Cleanup(func() { SetSandboxExecutor(prevSandbox) })
-	SetSandboxExecutor(nil) // ARTEX_SANDBOX=off: chat.go adds WebFetch for normal chat agents
+	SetSandboxExecutor(nil) // RURU_SANDBOX=off: chat.go adds WebFetch for normal chat agents
 
 	repTools, _, cleanupRep := assembleChatTools(t.Context(), "reporter", t.TempDir(), "", "", false)
 	defer cleanupRep()

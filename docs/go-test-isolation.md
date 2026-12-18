@@ -17,7 +17,7 @@ first if a failure depends on a preceding test.
 
 - `newLocalMCPServer` owns its loopback listener and scopes the environment
   change with `t.Setenv`. Keep tests using it serial. The suite should also
-  pass when the parent environment sets `ARTEX_MCP_ALLOW_LOCAL=0`.
+  pass when the parent environment sets `RURU_MCP_ALLOW_LOCAL=0`.
 - The MCP timeout test performs discovery over loopback. A delayed in-memory
   response then exercises the client's deadline on the `testing/synctest`
   clock. Keep real network I/O outside that clock.

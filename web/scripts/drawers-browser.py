@@ -1,5 +1,5 @@
 """Run against an isolated NEXT_PUBLIC_MOCK=1 server; never a production API.
-ARTEX_TEST_URL=http://127.0.0.1:18943 python3 scripts/drawers-browser.py
+RURU_TEST_URL=http://127.0.0.1:18943 python3 scripts/drawers-browser.py
 Requires Playwright + Chromium. Drafts intentionally last only while the page is mounted.
 """
 import json
@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
-base = os.environ.get('ARTEX_TEST_URL', 'http://127.0.0.1:18943')
+base = os.environ.get('RURU_TEST_URL', 'http://127.0.0.1:18943')
 results = []
 cases = [
     ('/system/llm', 'Create'),
@@ -24,7 +24,7 @@ cases = [
 with sync_playwright() as p:
     browser = p.chromium.launch(channel='chromium', headless=True, args=['--no-sandbox'])
     def run(name, fn, mobile=False):
-        if os.environ.get('ARTEX_TEST_FILTER') and os.environ['ARTEX_TEST_FILTER'] not in name:
+        if os.environ.get('RURU_TEST_FILTER') and os.environ['RURU_TEST_FILTER'] not in name:
             return
         context = browser.new_context(viewport={'width': 375 if mobile else 1440, 'height': 900},
                                       has_touch=mobile, locale='en-US')
@@ -353,5 +353,5 @@ with sync_playwright() as p:
         run(path+' explicit cancel clears draft',canceled)
     browser.close()
 
-Path(os.environ.get('ARTEX_TEST_RESULTS', '/tmp/artex-drawers-browser-results.json')).write_text(json.dumps(results, indent=2))
+Path(os.environ.get('RURU_TEST_RESULTS', '/tmp/ruru-drawers-browser-results.json')).write_text(json.dumps(results, indent=2))
 assert all(row['passed'] for row in results), 'drawer regressions failed'

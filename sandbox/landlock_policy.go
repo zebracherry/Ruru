@@ -5,10 +5,10 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Autumn-27/artex/landlock"
+	"github.com/zebracherry/ruru/landlock"
 )
 
-// Landlock policy modes handed to artex-exec-wrap by the runner.
+// Landlock policy modes handed to ruru-exec-wrap by the runner.
 const (
 	// LandlockEnforce confines worker commands with landlock.WorkerPolicy and
 	// degrades to running them unconfined (with a warning on stderr) where the
@@ -23,7 +23,7 @@ const (
 	LandlockOff = "off"
 )
 
-// ParseLandlockMode validates ARTEX_LANDLOCK. Empty means enforce.
+// ParseLandlockMode validates RURU_LANDLOCK. Empty means enforce.
 func ParseLandlockMode(raw string) (string, error) {
 	switch mode := strings.ToLower(strings.TrimSpace(raw)); mode {
 	case "", LandlockEnforce:
@@ -44,7 +44,7 @@ func landlockActive(mode string) bool {
 	return mode == LandlockEnforce || mode == LandlockRequired
 }
 
-// landlockExecFlag is the flag artex-exec-wrap reads before the timeout and the
+// landlockExecFlag is the flag ruru-exec-wrap reads before the timeout and the
 // argv. The wrapper applies the policy to its own lockdown stage, so the value
 // is only read by the runner-built command line and cannot be used to widen an
 // existing domain.

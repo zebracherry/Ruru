@@ -8,8 +8,8 @@ import (
 func setEnv(t *testing.T, kv map[string]string) {
 	t.Helper()
 	for _, name := range []string{
-		"ARTEX_JEPA_MODE", "ARTEX_JEPA_URL", "ARTEX_JEPA_TOKEN", "ARTEX_JEPA_RECORD",
-		"ARTEX_JEPA_TIMEOUT", "ARTEX_JEPA_TAU_SURPRISE", "ARTEX_JEPA_TAU_UNCERTAIN",
+		"RURU_JEPA_MODE", "RURU_JEPA_URL", "RURU_JEPA_TOKEN", "RURU_JEPA_RECORD",
+		"RURU_JEPA_TIMEOUT", "RURU_JEPA_TAU_SURPRISE", "RURU_JEPA_TAU_UNCERTAIN",
 	} {
 		t.Setenv(name, kv[name])
 	}
@@ -26,9 +26,9 @@ func TestFromEnvDefaultsToOff(t *testing.T) {
 
 func TestFromEnvReadsEveryVariable(t *testing.T) {
 	setEnv(t, map[string]string{
-		"ARTEX_JEPA_MODE": " Active ", "ARTEX_JEPA_URL": "http://jepa:8790", "ARTEX_JEPA_TOKEN": testToken,
-		"ARTEX_JEPA_RECORD": "true", "ARTEX_JEPA_TIMEOUT": "40ms",
-		"ARTEX_JEPA_TAU_SURPRISE": "1.5", "ARTEX_JEPA_TAU_UNCERTAIN": "0.25",
+		"RURU_JEPA_MODE": " Active ", "RURU_JEPA_URL": "http://jepa:8790", "RURU_JEPA_TOKEN": testToken,
+		"RURU_JEPA_RECORD": "true", "RURU_JEPA_TIMEOUT": "40ms",
+		"RURU_JEPA_TAU_SURPRISE": "1.5", "RURU_JEPA_TAU_UNCERTAIN": "0.25",
 	})
 	c, err := FromEnv()
 	want := Config{
@@ -39,7 +39,7 @@ func TestFromEnvReadsEveryVariable(t *testing.T) {
 		t.Fatalf("FromEnv() = %+v, %v", c, err)
 	}
 	// Recording alone is enough to start the engine, without any service.
-	setEnv(t, map[string]string{"ARTEX_JEPA_RECORD": "1"})
+	setEnv(t, map[string]string{"RURU_JEPA_RECORD": "1"})
 	if c, err := FromEnv(); err != nil || c.Mode != ModeOff || !c.Record || !c.Enabled() {
 		t.Fatalf("recording alone: %+v, %v", c, err)
 	}
@@ -47,19 +47,19 @@ func TestFromEnvReadsEveryVariable(t *testing.T) {
 
 func TestFromEnvRefusesWhatItCannotRead(t *testing.T) {
 	for name, env := range map[string]map[string]string{
-		"unknown mode":           {"ARTEX_JEPA_MODE": "on"},
-		"shadow without address": {"ARTEX_JEPA_MODE": "shadow", "ARTEX_JEPA_TOKEN": testToken},
-		"active without token":   {"ARTEX_JEPA_MODE": "active", "ARTEX_JEPA_URL": "http://jepa:8790"},
-		"address with a path":    {"ARTEX_JEPA_MODE": "shadow", "ARTEX_JEPA_URL": "http://jepa:8790/v1", "ARTEX_JEPA_TOKEN": testToken},
-		"command as the token":   {"ARTEX_JEPA_MODE": "shadow", "ARTEX_JEPA_URL": "http://jepa:8790", "ARTEX_JEPA_TOKEN": "$(openssl rand -hex 32)"},
-		"variable as the token":  {"ARTEX_JEPA_TOKEN": "${ARTEX_JEPA_TOKEN_FROM_A_VAULT}"},
-		"record":                 {"ARTEX_JEPA_RECORD": "sometimes"},
-		"timeout":                {"ARTEX_JEPA_TIMEOUT": "fast"},
-		"timeout too long":       {"ARTEX_JEPA_TIMEOUT": "5s"},
-		"timeout too short":      {"ARTEX_JEPA_TIMEOUT": "10us"},
-		"threshold":              {"ARTEX_JEPA_TAU_SURPRISE": "high"},
-		"negative threshold":     {"ARTEX_JEPA_TAU_UNCERTAIN": "-1"},
-		"zero threshold":         {"ARTEX_JEPA_TAU_SURPRISE": "0"},
+		"unknown mode":           {"RURU_JEPA_MODE": "on"},
+		"shadow without address": {"RURU_JEPA_MODE": "shadow", "RURU_JEPA_TOKEN": testToken},
+		"active without token":   {"RURU_JEPA_MODE": "active", "RURU_JEPA_URL": "http://jepa:8790"},
+		"address with a path":    {"RURU_JEPA_MODE": "shadow", "RURU_JEPA_URL": "http://jepa:8790/v1", "RURU_JEPA_TOKEN": testToken},
+		"command as the token":   {"RURU_JEPA_MODE": "shadow", "RURU_JEPA_URL": "http://jepa:8790", "RURU_JEPA_TOKEN": "$(openssl rand -hex 32)"},
+		"variable as the token":  {"RURU_JEPA_TOKEN": "${RURU_JEPA_TOKEN_FROM_A_VAULT}"},
+		"record":                 {"RURU_JEPA_RECORD": "sometimes"},
+		"timeout":                {"RURU_JEPA_TIMEOUT": "fast"},
+		"timeout too long":       {"RURU_JEPA_TIMEOUT": "5s"},
+		"timeout too short":      {"RURU_JEPA_TIMEOUT": "10us"},
+		"threshold":              {"RURU_JEPA_TAU_SURPRISE": "high"},
+		"negative threshold":     {"RURU_JEPA_TAU_UNCERTAIN": "-1"},
+		"zero threshold":         {"RURU_JEPA_TAU_SURPRISE": "0"},
 	} {
 		setEnv(t, env)
 		if c, err := FromEnv(); err == nil {

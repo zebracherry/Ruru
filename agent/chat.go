@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/guard"
+	"github.com/zebracherry/ruru/intercept"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/permission"
@@ -133,7 +133,7 @@ func assembleChatTools(ctx context.Context, agentKey, workDir, proxyAddr, proxyC
 	return tools, def, cleanup
 }
 
-const chatNoSandboxNote = "\n**Command execution unavailable**: ARTEX_SANDBOX=required and this standalone conversation has no sandbox, so Bash, WebFetch and custom command, script and HTTP tools are not offered here. Do not attempt shell commands or network requests; if the work needs them, tell the operator to run it as a task."
+const chatNoSandboxNote = "\n**Command execution unavailable**: RURU_SANDBOX=required and this standalone conversation has no sandbox, so Bash, WebFetch and custom command, script and HTTP tools are not offered here. Do not attempt shell commands or network requests; if the work needs them, tell the operator to run it as a task."
 
 // chatVars carries the runtime variables a custom agent's prompt may reference.
 // DataDir (server data root) + Now (server wall-clock, refreshed each turn) are the
@@ -270,7 +270,7 @@ func (c *ChatAgent) Chat(ctx context.Context, agentKey, sessionID, message strin
 		NonStreaming: c.nonStreaming(), // when this profile selects non-streaming, use Provider.Complete
 		MaxTokens:    c.maxTokens(),    // 0 = send no cap, the server's default decides
 
-		// On by default; ARTEX_UNTRUSTED_BOUNDARY=0 opts out: nonce-frame tool output as untrusted data.
+		// On by default; RURU_UNTRUSTED_BOUNDARY=0 opts out: nonce-frame tool output as untrusted data.
 		UntrustedOutputBoundary: untrustedBoundaryEnabled(),
 	}
 	if c.guard != nil {

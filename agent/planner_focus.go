@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 	"encoding/json"
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/db"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

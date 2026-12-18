@@ -17,7 +17,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/db"
 	"golang.org/x/net/http/httpguts"
 )
 
@@ -45,7 +45,7 @@ const (
 	DefaultHARMaxExportJSONBytes int64 = 31 << 20
 
 	maxHARImportErrors = 50
-	maxArtexIDLen      = 128
+	maxRuruIDLen      = 128
 )
 
 // ErrInvalidHAR marks a malformed or unsupported HAR document (mapped to HTTP 400).
@@ -88,7 +88,7 @@ type HAREntry struct {
 	Response        HARResponse `json:"response"`
 	Cache           HARCache    `json:"cache"`
 	Timings         HARTimings  `json:"timings"`
-	ArtexExchangeID string      `json:"_artexExchangeId,omitempty"`
+	RuruExchangeID string      `json:"_ruruExchangeId,omitempty"`
 }
 
 type HARRequest struct {
@@ -192,7 +192,7 @@ type HARExportMeta struct {
 }
 
 // ImportHAR parses a HAR 1.2 JSON document and inserts valid entries into the
-// traffic store. ARTEX-exported entries carrying a valid _artexExchangeId
+// traffic store. RURU-exported entries carrying a valid _ruruExchangeId
 // preserve that ID so distinct exchanges within the same second round-trip
 // cleanly; external HAR entries receive a deterministic content-based har- ID
 // so re-importing the same HAR is idempotent and skips existing rows. URL
@@ -400,7 +400,7 @@ func parseHAREntry(entry HAREntry) (parsedHARExchange, error) {
 
 	canonicalURL := u.String()
 	id := harExchangeID(ts, method, canonicalURL, entry.Response.Status, reqBody, respBody)
-	if preserved := strings.TrimSpace(entry.ArtexExchangeID); validArtexExchangeID(preserved) {
+	if preserved := strings.TrimSpace(entry.RuruExchangeID); validRuruExchangeID(preserved) {
 		id = preserved
 	}
 	return parsedHARExchange{
@@ -432,8 +432,8 @@ func harExchangeID(ts int64, method, rawURL string, status int, reqBody, respBod
 	return "har-" + hex.EncodeToString(h.Sum(nil))
 }
 
-func validArtexExchangeID(id string) bool {
-	if id == "" || len(id) > maxArtexIDLen {
+func validRuruExchangeID(id string) bool {
+	if id == "" || len(id) > maxRuruIDLen {
 		return false
 	}
 	for i := 0; i < len(id); i++ {
@@ -803,7 +803,7 @@ func (t *Traffic) ExportHAR(f PageQuery, opts HARExportOptions) (HAR, HARExportM
 			Response:        harResp,
 			Cache:           HARCache{},
 			Timings:         HARTimings{Send: -1, Wait: -1, Receive: -1},
-			ArtexExchangeID: r.id,
+			RuruExchangeID: r.id,
 		}
 
 		entryJSON, err := json.Marshal(entry)
@@ -830,7 +830,7 @@ func (t *Traffic) ExportHAR(f PageQuery, opts HARExportOptions) (HAR, HARExportM
 	doc := HAR{
 		Log: &HARLog{
 			Version:         HARVersion,
-			Creator:         HARCreator{Name: "ARTEX", Version: creatorVer},
+			Creator:         HARCreator{Name: "RURU", Version: creatorVer},
 			Entries:         entries,
 			Truncated:       meta.Truncated,
 			TruncatedReason: meta.TruncatedReason,

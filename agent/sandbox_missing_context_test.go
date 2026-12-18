@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/zebracherry/ruru/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

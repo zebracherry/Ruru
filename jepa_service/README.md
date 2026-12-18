@@ -1,6 +1,6 @@
-# artex-jepa
+# ruru-jepa
 
-An optional sidecar of the ARTEX panel: a small predictive world model
+An optional sidecar of the RURU panel: a small predictive world model
 (JEPA style, PyTorch) that scores what a target web application will answer
 to a request. The Go panel (package `jepa`) sends it canonical descriptions
 of HTTP exchanges and reads numbers back.
@@ -36,11 +36,11 @@ The wire contract (version 1) is pinned by the fixtures in
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `ARTEX_JEPA_TOKEN` | (required) | Bearer token, at least 16 characters. The service refuses to start (exit code 2) without it, or with one that holds `$(` or `${`: a command or a variable that nothing expanded. |
-| `ARTEX_JEPA_ADDR` | `127.0.0.1:8790` | TCP `host:port` to listen on. |
-| `ARTEX_JEPA_UDS` | unset | Unix socket path; when set it is used instead of TCP. A stale socket at that path is replaced, any other file is refused. The socket is created with mode 0600. |
-| `ARTEX_JEPA_CHECKPOINT` | `/data/jepa/model.safetensors` | Checkpoint to load at start and on reload. |
-| `ARTEX_JEPA_DEVICE` | `cpu` | Torch device: `cpu`, `cuda`, `mps` (Apple Silicon) or `auto`, which is `cuda`, else `mps`, else `cpu`. The log names the device with the model it serves. With a device the machine does not have, the checkpoint does not load and the service stays untrained. |
+| `RURU_JEPA_TOKEN` | (required) | Bearer token, at least 16 characters. The service refuses to start (exit code 2) without it, or with one that holds `$(` or `${`: a command or a variable that nothing expanded. |
+| `RURU_JEPA_ADDR` | `127.0.0.1:8790` | TCP `host:port` to listen on. |
+| `RURU_JEPA_UDS` | unset | Unix socket path; when set it is used instead of TCP. A stale socket at that path is replaced, any other file is refused. The socket is created with mode 0600. |
+| `RURU_JEPA_CHECKPOINT` | `/data/jepa/model.safetensors` | Checkpoint to load at start and on reload. |
+| `RURU_JEPA_DEVICE` | `cpu` | Torch device: `cpu`, `cuda`, `mps` (Apple Silicon) or `auto`, which is `cuda`, else `mps`, else `cpu`. The log names the device with the model it serves. With a device the machine does not have, the checkpoint does not load and the service stays untrained. |
 
 Every route, `/v1/health` included, requires `Authorization: Bearer <token>`.
 
@@ -112,7 +112,7 @@ Options: `--resume PATH`, `--epochs N` (30), `--batch-size N` (256),
 ## Checkpoints
 
 A checkpoint is one safetensors file: the tensors of the model plus one
-metadata entry, `artex_jepa`, a JSON text with the format version (2), the
+metadata entry, `ruru_jepa`, a JSON text with the format version (2), the
 model id, the two input sizes, the calibration constants and the training
 diagnostics.
 
@@ -155,7 +155,7 @@ archive, then calling `/v1/reload`. There is nothing else to it.
 ## Serve
 
 ```
-ARTEX_JEPA_TOKEN=... python -m jepa_service.serve
+RURU_JEPA_TOKEN=... python -m jepa_service.serve
 ```
 
 Routes: `GET /v1/health`, `POST /v1/score_batch`, `POST /v1/observe`,
@@ -165,7 +165,7 @@ Routes: `GET /v1/health`, `POST /v1/score_batch`, `POST /v1/observe`,
 Reload after training:
 
 ```
-curl -s -X POST -H "Authorization: Bearer $ARTEX_JEPA_TOKEN" -d '{}' http://127.0.0.1:8790/v1/reload
+curl -s -X POST -H "Authorization: Bearer $RURU_JEPA_TOKEN" -d '{}' http://127.0.0.1:8790/v1/reload
 ```
 
 If the new checkpoint does not load, the previous model stays in place and

@@ -5,14 +5,14 @@ description: "Deterministic static surface extraction for an Android APK from an
 
 # android-surface: offline APK surface extraction
 
-`artex-android-surface` is a deterministic, offline worker helper. It reads one
-APK and writes a versioned JSON document (`artex.android_surface.v1`). It never
+`ruru-android-surface` is a deterministic, offline worker helper. It reads one
+APK and writes a versioned JSON document (`ruru.android_surface.v1`). It never
 executes package code and makes no network connections, so it runs inside the
 sandbox like any other local tool.
 
 ```sh
 # Run from your current working directory (the worker workspace, e.g. /workspace/i123).
-artex-android-surface -o android_surface.json ./app.apk
+ruru-android-surface -o android_surface.json ./app.apk
 jq '{app, permissions, components, network_security_config, hosts}' \
   android_surface.json
 ```
@@ -97,7 +97,7 @@ resource shrinker keeps its manifest facts but loses `provider_paths` and
 ## Workflow
 
 1. Get the APK into your current working directory from an in-scope source,
-   then hash it (`sha256sum`) and run `artex-android-surface -o android_surface.json ./app.apk`
+   then hash it (`sha256sum`) and run `ruru-android-surface -o android_surface.json ./app.apk`
    as above. Keep paths relative to the current directory: the sandbox rotates
    the working directory per intent and the ingest tool refuses absolute paths
    or `..` outside it.
@@ -123,7 +123,7 @@ resource shrinker keeps its manifest facts but loses `provider_paths` and
      the task's facts or seeded frontier cells already show this APK was
      ingested (or `ingest_android_surface` returns `already_ingested: true`)
      and endpoint synchronization is complete, do not re-run
-     `artex-android-surface` or re-ingest the same APK unless a new APK build
+     `ruru-android-surface` or re-ingest the same APK unless a new APK build
      (different SHA-256) appears, an app scope root was just added after a
      `frontier_skipped` result, a new backend scope root was added, or endpoint
      synchronization was incomplete (the tool reconciles missing endpoints

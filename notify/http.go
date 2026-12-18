@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Autumn-27/artex/internal/managementnet"
+	"github.com/zebracherry/ruru/internal/managementnet"
 )
 
 // allowLocalTargets decides whether delivering messages to loopback / link-local
@@ -36,17 +36,17 @@ import (
 // However, a "local SMTP relay" (postfix on 127.0.0.1:25) is a common setup for
 // self-hosted email, and an across-the-board ban would strand people. So there
 // is an explicit escape hatch instead of a hardcoded allowance:
-// set ARTEX_NOTIFY_ALLOW_LOCAL=1 to allow it.
+// set RURU_NOTIFY_ALLOW_LOCAL=1 to allow it.
 //
 // It is exported as AllowLocalTargetsEnv so tests can turn it on explicitly —
 // many test cases in this package and the server package use httptest fake
 // receivers on 127.0.0.1, and without turning it on they would all be stopped by
 // the guard.
-const AllowLocalTargetsEnv = "ARTEX_NOTIFY_ALLOW_LOCAL"
+const AllowLocalTargetsEnv = "RURU_NOTIFY_ALLOW_LOCAL"
 
 // PrivateEndpointsEnv grants notification/chat-bridge delivery to exact
 // management-network endpoints, independently of task and LLM permissions.
-const PrivateEndpointsEnv = "ARTEX_NOTIFY_PRIVATE_ENDPOINTS"
+const PrivateEndpointsEnv = "RURU_NOTIFY_PRIVATE_ENDPOINTS"
 
 func allowLocalTargets() bool {
 	v := strings.TrimSpace(os.Getenv(AllowLocalTargetsEnv))
@@ -413,6 +413,6 @@ func RedactTransportError(err error) string { return redactTransportError(err) }
 // channels do: http(s) only, a host, and no loopback or link-local literal.
 func ValidateEndpointURL(raw string) error { return validateHTTPURL(raw) }
 
-// AllowLocalTargets reports whether ARTEX_NOTIFY_ALLOW_LOCAL is set, the
+// AllowLocalTargets reports whether RURU_NOTIFY_ALLOW_LOCAL is set, the
 // explicit opt-in for local and test endpoints.
 func AllowLocalTargets() bool { return allowLocalTargets() }

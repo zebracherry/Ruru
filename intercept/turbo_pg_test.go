@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/db"
 )
 
 // The tests below run Turbo mode against PostgreSQL: the real store, the real
@@ -300,7 +300,7 @@ func TestTurboLookupTimeoutMidWaitKeepsWaiting(t *testing.T) {
 	if s := detailOf(t, d, id).Status; s != "pending" {
 		t.Fatalf("row after a failed lookup = %s, want pending", s)
 	}
-	if err := ic.Decide(id, false, "ARTEX", "198.51.100.9"); err != nil {
+	if err := ic.Decide(id, false, "RURU", "198.51.100.9"); err != nil {
 		t.Fatal(err)
 	}
 	if got := result(t, ch); got.Code != TargetDenied {
@@ -510,13 +510,13 @@ func TestTurboHandleAsk(t *testing.T) {
 	id := classicRow(t, d, scope.TaskID)
 	eventually(t, "the ask to wait", func() bool { return waiters(ic, id) == 1 })
 	askStillWaiting(t, asked)
-	if err := ic.Decide(id, true, "ARTEX", "198.51.100.9"); err != nil {
+	if err := ic.Decide(id, true, "RURU", "198.51.100.9"); err != nil {
 		t.Fatal(err)
 	}
 	if !boolResult(t, asked, 20*time.Second) {
 		t.Fatal("the approved ask was refused")
 	}
-	if row := detailOf(t, d, id); row.DecidedBy != "human" || row.Audit.Approver != "ARTEX" || row.Audit.ApproverAddr != "198.51.100.9" {
+	if row := detailOf(t, d, id); row.DecidedBy != "human" || row.Audit.Approver != "RURU" || row.Audit.ApproverAddr != "198.51.100.9" {
 		t.Fatalf("operator row = %+v audit=%+v", row.InterceptPending, row.Audit)
 	}
 
@@ -606,13 +606,13 @@ func TestTurboLeavesHumanOnlyAsksToOperator(t *testing.T) {
 	id := classicRow(t, d, scope.TaskID)
 	eventually(t, "the persistence ask to wait", func() bool { return waiters(ic, id) == 1 })
 	askStillWaiting(t, asked)
-	if err := ic.Decide(id, true, "ARTEX", "198.51.100.11"); err != nil {
+	if err := ic.Decide(id, true, "RURU", "198.51.100.11"); err != nil {
 		t.Fatal(err)
 	}
 	if !boolResult(t, asked, 20*time.Second) {
 		t.Fatal("the operator's approval of the persistence ask was refused")
 	}
-	if row := detailOf(t, d, id); row.DecidedBy != "human" || row.Audit.Approver != "ARTEX" || row.Audit.ApproverAddr != "198.51.100.11" || !row.Audit.HumanOnly {
+	if row := detailOf(t, d, id); row.DecidedBy != "human" || row.Audit.Approver != "RURU" || row.Audit.ApproverAddr != "198.51.100.11" || !row.Audit.HumanOnly {
 		t.Fatalf("persistence row = %+v audit=%+v; want the operator recorded", row.InterceptPending, row.Audit)
 	}
 
@@ -628,7 +628,7 @@ func TestTurboLeavesHumanOnlyAsksToOperator(t *testing.T) {
 	statusID := classicRow(t, d, scope.TaskID)
 	eventually(t, "the finding-status ask to wait", func() bool { return waiters(ic, statusID) == 1 })
 	askStillWaiting(t, statusAsked)
-	if err := ic.Decide(statusID, true, "ARTEX", "198.51.100.13"); err != nil {
+	if err := ic.Decide(statusID, true, "RURU", "198.51.100.13"); err != nil {
 		t.Fatal(err)
 	}
 	if !boolResult(t, statusAsked, 20*time.Second) {
@@ -661,17 +661,17 @@ func TestTurboLeavesHumanOnlyAsksToOperator(t *testing.T) {
 	if p := pins(t, d, scope); len(p) != 0 {
 		t.Fatalf("pins = %+v, want none before the operator", p)
 	}
-	if err := ic.Decide(row, true, "ARTEX", "198.51.100.12"); err != nil {
+	if err := ic.Decide(row, true, "RURU", "198.51.100.12"); err != nil {
 		t.Fatal(err)
 	}
 	if got := result(t, first); got.Code != "" {
 		t.Fatalf("creating call after the operator: %+v", got)
 	}
 	detail := detailOf(t, d, row)
-	if detail.DecidedBy != "human" || detail.Audit.Approver != "ARTEX" || detail.Audit.ApproverAddr != "198.51.100.12" {
+	if detail.DecidedBy != "human" || detail.Audit.Approver != "RURU" || detail.Audit.ApproverAddr != "198.51.100.12" {
 		t.Fatalf("merged row = %+v audit=%+v; want the operator recorded", detail.InterceptPending, detail.Audit)
 	}
-	if p := pins(t, d, scope); len(p) != 1 || p[0].DecidedBy != "ARTEX" || p[0].DecidedFrom != "198.51.100.12" {
+	if p := pins(t, d, scope); len(p) != 1 || p[0].DecidedBy != "RURU" || p[0].DecidedFrom != "198.51.100.12" {
 		t.Fatalf("pins = %+v, want the operator's pin", p)
 	}
 }

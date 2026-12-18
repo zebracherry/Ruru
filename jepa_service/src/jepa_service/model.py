@@ -18,7 +18,7 @@ CALIB_KEYS = ("shift_p50", "uncertainty_p50", "surprise_p95")
 # A checkpoint is a safetensors file: the weights as raw tensors, and one
 # metadata entry holding the JSON description of the model. Nothing in it is
 # ever unpickled, so a checkpoint from someone else cannot run code.
-CHECKPOINT_META = "artex_jepa"
+CHECKPOINT_META = "ruru_jepa"
 MAX_CHECKPOINT_BYTES = 512 << 20
 MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 

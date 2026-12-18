@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/llmrec"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/llmrec"
 	"github.com/Autumn-27/norma/llm"
 )
 

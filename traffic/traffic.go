@@ -33,8 +33,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/traffic/rewrite"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/lqqyt2423/go-mitmproxy/cert"
@@ -308,7 +308,7 @@ type Traffic struct {
 	// proxy (CaptureToken).
 	captureToken string
 	// taskAuthKey signs per-task local attribution credentials (TaskProxyURL),
-	// kept distinct from captureToken so local Bash cannot forge artex-capture
+	// kept distinct from captureToken so local Bash cannot forge ruru-capture
 	// chains or another task's task_id.
 	taskAuthKey []byte
 	// The loopback leg of PinUpstream, started on first use.
@@ -319,7 +319,7 @@ type Traffic struct {
 	// whole by SetRewriteRules and applied by the sink (rewrite_flow.go).
 	rewriteRules atomic.Pointer[rewrite.Set]
 	// tamperHooks is the compiled snapshot of enabled Go tampering hooks (P4.2),
-	// replaced by SetTamperHooks. Nil when ARTEX_TAMPER_HOOKS_ENABLED is off or
+	// replaced by SetTamperHooks. Nil when RURU_TAMPER_HOOKS_ENABLED is off or
 	// no hooks are enabled.
 	tamperHooks atomic.Pointer[HookSet]
 	// observer receives each exchange recorded for a task (observer.go). Nil

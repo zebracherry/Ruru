@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Autumn-27/artex/landlock"
+	"github.com/zebracherry/ruru/landlock"
 )
 
 // Backend is the container lifecycle backend used by RunnerServer (DockerBackend in production,
@@ -38,7 +38,7 @@ type RunnerServer struct {
 func NewRunnerServer(token, version string, backend Backend) (*RunnerServer, error) {
 	token = strings.TrimSpace(token)
 	if token == "" {
-		return nil, errors.New("ARTEX_RUNNER_TOKEN is required")
+		return nil, errors.New("RURU_RUNNER_TOKEN is required")
 	}
 	if err := CheckRunnerToken(token); err != nil {
 		return nil, err
@@ -60,7 +60,7 @@ func NewRunnerServer(token, version string, backend Backend) (*RunnerServer, err
 	return rs, nil
 }
 
-// Handler returns the HTTP handler for artex-runner.
+// Handler returns the HTTP handler for ruru-runner.
 func (rs *RunnerServer) Handler() http.Handler { return rs.mux }
 
 func (rs *RunnerServer) withAuth(next http.HandlerFunc) http.HandlerFunc {

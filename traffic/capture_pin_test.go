@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/zebracherry/ruru/traffic/rewrite"
 )
 
 // releasingConn ends a pin when the pinned connection closes, as the sandbox
@@ -666,7 +666,7 @@ func TestTaskProxyURLAttributesLocalRequestsAndRejectsForgery(t *testing.T) {
 	tr, _, proxyURL := startProxy(t)
 	ctx := context.Background()
 
-	// Paced local Bash URL (artex-pace) and unpaced local WebFetch URL (artex-task).
+	// Paced local Bash URL (ruru-pace) and unpaced local WebFetch URL (ruru-task).
 	for _, tc := range []struct {
 		name  string
 		paced bool
@@ -716,8 +716,8 @@ func TestTaskProxyURLAttributesLocalRequestsAndRejectsForgery(t *testing.T) {
 		path string
 	}{
 		{"forged_task_sig", TaskMarkerUser, "77.00000000000000000000000000000000", "/forged-task"},
-		{"forged_pace_sig", "artex-pace", "77.deadbeef", "/forged-pace"},
-		{"plain_pace_marker", "artex-pace", "artex-pace", "/plain-pace"},
+		{"forged_pace_sig", "ruru-pace", "77.deadbeef", "/forged-pace"},
+		{"plain_pace_marker", "ruru-pace", "ruru-pace", "/plain-pace"},
 	} {
 		fu := *u
 		fu.User = url.UserPassword(tc.user, tc.pass)

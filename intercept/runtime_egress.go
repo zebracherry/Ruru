@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/sandbox"
 )
 
 // ADBEndpointsEnv is an opt-in comma- or whitespace-separated list of exact
@@ -18,7 +18,7 @@ import (
 // endpoints are treated as worker-command-only platform exemptions: they are
 // never written to task_scope, never exempt direct panel connections or
 // non-worker tools, and remain subordinate to asset block rules.
-const ADBEndpointsEnv = "ARTEX_ADB_ENDPOINTS"
+const ADBEndpointsEnv = "RURU_ADB_ENDPOINTS"
 
 type workerExemptionsKey struct{}
 
@@ -49,7 +49,7 @@ func WithWorkerCommandExemptions(ctx context.Context, endpoints ...string) conte
 }
 
 // SetWorkerCommandExemptions installs the function that lists platform
-// endpoints (exact host:port, e.g. ADB device endpoints from ARTEX_ADB_ENDPOINTS)
+// endpoints (exact host:port, e.g. ADB device endpoints from RURU_ADB_ENDPOINTS)
 // exempt only for worker commands (Bash, interactive shell, and rendered
 // command/script tools). Entries are computed at check time, never written to
 // task_scope, never applied to direct panel connections or non-worker tools,
@@ -60,7 +60,7 @@ func (i *Interceptor) SetWorkerCommandExemptions(f func() []string) {
 	i.mu.Unlock()
 }
 
-// ADBEndpointsFromEnv parses ARTEX_ADB_ENDPOINTS into normalized exact host:port
+// ADBEndpointsFromEnv parses RURU_ADB_ENDPOINTS into normalized exact host:port
 // target keys, dropping invalid or disallowed entries.
 func ADBEndpointsFromEnv() []string {
 	return ParseADBEndpoints(os.Getenv(ADBEndpointsEnv))
@@ -82,7 +82,7 @@ func ParseADBEndpoints(raw string) []string {
 }
 
 // IsADBEndpoint reports whether raw names an exact host:port endpoint listed in
-// ARTEX_ADB_ENDPOINTS (also accepting URLs or tcp: prefixes whose host and port
+// RURU_ADB_ENDPOINTS (also accepting URLs or tcp: prefixes whose host and port
 // match). A bare host/IP without a matching port returns false.
 func IsADBEndpoint(raw string) bool {
 	configured := ADBEndpointsFromEnv()

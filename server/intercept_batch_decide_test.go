@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/intercept"
 )
 
 func TestInterceptBatchDecideHTTP(t *testing.T) {

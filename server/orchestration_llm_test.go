@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/zebracherry/ruru/agent"
 )
 
 type listedGlobalEngineLLM struct {
@@ -29,10 +29,10 @@ func llmTestServer(t *testing.T) *Server {
 
 func configureEnvOnlyEngine(t *testing.T, s *Server) {
 	t.Helper()
-	t.Setenv("ARTEX_LLM_PROVIDER", "openai")
-	t.Setenv("ARTEX_LLM_MODEL", "env-only-model")
-	t.Setenv("ARTEX_LLM_BASE_URL", "https://user:base-secret@llm.example/v1")
-	t.Setenv("ARTEX_LLM_PROXY", "http://user:proxy-secret@proxy.example:8080")
+	t.Setenv("RURU_LLM_PROVIDER", "openai")
+	t.Setenv("RURU_LLM_MODEL", "env-only-model")
+	t.Setenv("RURU_LLM_BASE_URL", "https://user:base-secret@llm.example/v1")
+	t.Setenv("RURU_LLM_PROXY", "http://user:proxy-secret@proxy.example:8080")
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Setenv("OPENAI_API_KEY", "sk-env-secret")
 	cfg, ok := agent.FromEnv()

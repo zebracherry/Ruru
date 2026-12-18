@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/db"
 )
 
 // jwtKeyDirs returns fresh key, data and legacy base dirs and points
@@ -304,22 +304,22 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 		db.SkipPGUnavailable(t, err)
 	}
 	defer m.Close()
-	defer clearArtexPassword(t, m)()
+	defer clearRuruPassword(t, m)()
 	clearPassword := func() {
 		if _, err := m.pg.Exec(`DELETE FROM settings WHERE key=$1 OR key=$2`, authPassKey, authPwdVersionKey); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := m.pg.Exec(`UPDATE users SET password_hash=NULL WHERE lower(username)=lower($1)`, artexUsername); err != nil {
+		if _, err := m.pg.Exec(`UPDATE users SET password_hash=NULL WHERE lower(username)=lower($1)`, ruruUsername); err != nil {
 			t.Fatal(err)
 		}
 	}
 	clearPassword()
 	defer clearPassword()
-	artexHash := func() string {
+	ruruHash := func() string {
 		t.Helper()
-		u, err := m.pg.GetUserByUsername(artexUsername)
+		u, err := m.pg.GetUserByUsername(ruruUsername)
 		if err != nil || u == nil {
-			t.Fatalf("ARTEX user: %v, %v", u, err)
+			t.Fatalf("RURU user: %v, %v", u, err)
 		}
 		return u.PasswordHash
 	}
@@ -345,7 +345,7 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 			t.Fatalf("%s setup token: status=%d want 403 without a token; body=%s", name, w.Code, w.Body.String())
 		}
 	}
-	if hash := artexHash(); hash != "" {
+	if hash := ruruHash(); hash != "" {
 		t.Fatal("a rejected request changed the password state")
 	}
 
@@ -353,7 +353,7 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 	if w := post(ok); w.Code != 200 || !strings.Contains(w.Body.String(), `"token"`) {
 		t.Fatalf("right setup token: status=%d want 200 with a token; body=%s", w.Code, w.Body.String())
 	}
-	if artexHash() == "" {
+	if ruruHash() == "" {
 		t.Fatal("password not stored")
 	}
 

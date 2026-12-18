@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/server/perm"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/evidence"
+	"github.com/zebracherry/ruru/server/perm"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

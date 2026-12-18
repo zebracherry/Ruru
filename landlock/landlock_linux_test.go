@@ -14,14 +14,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/landlock"
+	"github.com/zebracherry/ruru/landlock"
 	"golang.org/x/sys/unix"
 )
 
 const (
-	roleEnv  = "ARTEX_LANDLOCK_TEST_ROLE"
-	rootEnv  = "ARTEX_LANDLOCK_TEST_ROOT"
-	ownerEnv = "ARTEX_LANDLOCK_TEST_OWNER"
+	roleEnv  = "RURU_LANDLOCK_TEST_ROLE"
+	rootEnv  = "RURU_LANDLOCK_TEST_ROOT"
+	ownerEnv = "RURU_LANDLOCK_TEST_OWNER"
 	// marker is written by the escaped descendant after its parent is gone.
 	markerFile = "descendant.txt"
 	markerHeld = "restricted after parent exit"
@@ -30,7 +30,7 @@ const (
 
 func TestDirectoryGrantValidation(t *testing.T) {
 	if landlock.ABI() < 1 {
-		if os.Getenv("ARTEX_LANDLOCK_TEST") == "1" {
+		if os.Getenv("RURU_LANDLOCK_TEST") == "1" {
 			t.Fatal(landlock.ErrUnsupported)
 		}
 		t.Skip(landlock.ErrUnsupported)
@@ -93,7 +93,7 @@ func TestDirectoryGrantValidation(t *testing.T) {
 // TestPolicyEnforcesReadWriteExecute is the kernel-level regression test for
 // the allowlist: the normal path, the three denial paths and inheritance by a
 // detached child. It is skipped where Landlock is unavailable (macOS, old
-// kernels, sandboxes that block the syscalls); set ARTEX_LANDLOCK_TEST=1 to make
+// kernels, sandboxes that block the syscalls); set RURU_LANDLOCK_TEST=1 to make
 // that a failure instead, for example in a dedicated Linux kernel job.
 func TestPolicyEnforcesReadWriteExecute(t *testing.T) {
 	switch os.Getenv(roleEnv) {
@@ -106,10 +106,10 @@ func TestPolicyEnforcesReadWriteExecute(t *testing.T) {
 	}
 
 	if abi := landlock.ABI(); abi < 1 {
-		if os.Getenv("ARTEX_LANDLOCK_TEST") == "1" {
-			t.Fatalf("ARTEX_LANDLOCK_TEST=1 but Landlock is unavailable: %v", landlock.ErrUnsupported)
+		if os.Getenv("RURU_LANDLOCK_TEST") == "1" {
+			t.Fatalf("RURU_LANDLOCK_TEST=1 but Landlock is unavailable: %v", landlock.ErrUnsupported)
 		}
-		t.Skip("Landlock is unavailable on this kernel; set ARTEX_LANDLOCK_TEST=1 to require it")
+		t.Skip("Landlock is unavailable on this kernel; set RURU_LANDLOCK_TEST=1 to require it")
 	} else {
 		t.Logf("Landlock ABI %d", abi)
 	}

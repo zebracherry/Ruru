@@ -16,8 +16,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/intercept"
 )
 
 const (
@@ -71,7 +71,7 @@ func isCTFTask(ts *db.ExplorationStore) bool {
 }
 
 func gateConstantEnvExplicit() bool {
-	for _, k := range []string{"ARTEX_GATE_CONSTANT_STRICT", "ARTEX_CTF_STRICT"} {
+	for _, k := range []string{"RURU_GATE_CONSTANT_STRICT", "RURU_CTF_STRICT"} {
 		if strings.TrimSpace(os.Getenv(k)) != "" {
 			return true
 		}
@@ -96,7 +96,7 @@ func (t *ToolSet) isGateConstantStrict() bool {
 	if t != nil && t.strictGateConstant != nil {
 		return *t.strictGateConstant
 	}
-	for _, k := range []string{"ARTEX_GATE_CONSTANT_STRICT", "ARTEX_CTF_STRICT"} {
+	for _, k := range []string{"RURU_GATE_CONSTANT_STRICT", "RURU_CTF_STRICT"} {
 		v := strings.ToLower(strings.TrimSpace(os.Getenv(k)))
 		switch v {
 		case "1", "true", "on", "yes":
@@ -112,7 +112,7 @@ func (t *ToolSet) isGateConstantStrict() bool {
 }
 
 func gateConstantThreshold() int {
-	raw := strings.TrimSpace(os.Getenv("ARTEX_GATE_CONSTANT_N"))
+	raw := strings.TrimSpace(os.Getenv("RURU_GATE_CONSTANT_N"))
 	if raw != "" {
 		if n, err := strconv.Atoi(raw); err == nil && n >= 2 && n <= 100 {
 			return n
@@ -123,7 +123,7 @@ func gateConstantThreshold() int {
 
 func sweepLoopThreshold() int {
 	n := gateConstantThreshold() + sweepLoopDefaultOffset
-	if raw := strings.TrimSpace(os.Getenv("ARTEX_SWEEP_LOOP_N")); raw != "" {
+	if raw := strings.TrimSpace(os.Getenv("RURU_SWEEP_LOOP_N")); raw != "" {
 		if v, err := strconv.Atoi(raw); err == nil && v >= gateConstantThreshold() && v <= 200 {
 			return v
 		}

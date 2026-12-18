@@ -3,7 +3,7 @@ package intercept
 import (
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/db"
 )
 
 // The target side (NormalizeTarget) and the rule side

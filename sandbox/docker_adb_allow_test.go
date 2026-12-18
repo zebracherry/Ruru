@@ -24,11 +24,11 @@ func TestDockerProxyADBAllowEndpointsEnv(t *testing.T) {
 	if got := f.envValue(EnvADBSerial); got != "emulator-5554" {
 		t.Fatalf("%s = %q, want emulator-5554", EnvADBSerial, got)
 	}
-	p, err := NewEgressPolicy("n1", nil, ParseCSV(f.envValue("ARTEX_SCOPE_CIDRS")), nil)
+	p, err := NewEgressPolicy("n1", nil, ParseCSV(f.envValue("RURU_SCOPE_CIDRS")), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, n := range ParseCSV(f.envValue("ARTEX_NEVER_CIDRS")) {
+	for _, n := range ParseCSV(f.envValue("RURU_NEVER_CIDRS")) {
 		p.Never = append(p.Never, netip.MustParsePrefix(n).Masked())
 	}
 	eps, dropped := ParseADBAllowEndpoints(f.envValue(EnvADBAllowEndpoints))

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/sandbox"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 )
@@ -36,7 +36,7 @@ func isMCPUnconfiguredErr(errStr string) bool {
 
 // syncMCPToolCache persists discovered tool names/descriptions to mcp_tools_cache
 // when the live tool set differs from the cached list, so task-scoped stdio MCPs
-// (which cannot be discovered on the panel under ARTEX_SANDBOX=required) report
+// (which cannot be discovered on the panel under RURU_SANDBOX=required) report
 // their real tool count in mcp_status and the UI.
 func syncMCPToolCache(save func(int64, []db.MCPTool) error, m *db.MCPServer, ts []actool.CoreTool) bool {
 	if save == nil || m == nil || m.ID <= 0 {
@@ -74,7 +74,7 @@ func handleMCPToolsListError(
 	if isMCPNoRuntimeProfileErr(err) {
 		alreadyUnconfigured := m.LastConnectErr != nil && isMCPUnconfiguredErr(*m.LastConnectErr)
 		if !alreadyUnconfigured && logSkip != nil {
-			logSkip("[mcp] %s skipped: %s (ARTEX_SANDBOX=required)", m.Name, mcpUnconfiguredProfileMsg)
+			logSkip("[mcp] %s skipped: %s (RURU_SANDBOX=required)", m.Name, mcpUnconfiguredProfileMsg)
 		}
 		if updateHealth != nil {
 			_ = updateHealth(m.ID, false, mcpUnconfiguredProfilePrefix+mcpUnconfiguredProfileMsg)

@@ -14,7 +14,7 @@ func testJWTClaims(iss string, aud []string, pwd int64) sessionClaims {
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    iss,
 			Audience:  aud,
-			Subject:   "ARTEX",
+			Subject:   "RURU",
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
@@ -33,7 +33,7 @@ func signTestJWT(t *testing.T, method jwt.SigningMethod, key any, c sessionClaim
 // New tokens carry iss, aud and jti and are accepted; none is issued without a jti or a subject.
 func TestSignJWTSetsIssuerAndAudience(t *testing.T) {
 	key := []byte("0123456789abcdef0123456789abcdef")
-	tok, err := signSessionJWT(key, 3, "sid-1", "ARTEX", time.Now().Add(time.Hour))
+	tok, err := signSessionJWT(key, 3, "sid-1", "RURU", time.Now().Add(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func TestSignJWTSetsIssuerAndAudience(t *testing.T) {
 	if claims.Issuer != jwtIssuer || !slices.Equal(claims.Audience, jwt.ClaimStrings{jwtAudience}) || claims.ID != "sid-1" {
 		t.Errorf("iss=%q aud=%v jti=%q, want %q, [%q] and sid-1", claims.Issuer, claims.Audience, claims.ID, jwtIssuer, jwtAudience)
 	}
-	if _, err := signSessionJWT(key, 3, "", "ARTEX", time.Now().Add(time.Hour)); err == nil {
+	if _, err := signSessionJWT(key, 3, "", "RURU", time.Now().Add(time.Hour)); err == nil {
 		t.Error("a token without a jti was issued")
 	}
 	if _, err := signSessionJWT(key, 3, "sid-1", "", time.Now().Add(time.Hour)); err == nil {

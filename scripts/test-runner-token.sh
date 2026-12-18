@@ -30,7 +30,7 @@ mode_of(){ stat -c '%a' "$1" 2>/dev/null || stat -f '%Lp' "$1"; }
 prepare(){
   rm -rf "$work/case"
   mkdir "$work/case"
-  printf '%s\n' '# kept comment' 'POSTGRES_PASSWORD=keep-me' "ARTEX_RUNNER_TOKEN=$1" 'ARTEX_SANDBOX=required' > "$work/case/.env"
+  printf '%s\n' '# kept comment' 'POSTGRES_PASSWORD=keep-me' "RURU_RUNNER_TOKEN=$1" 'RURU_SANDBOX=required' > "$work/case/.env"
   chmod 600 "$work/case/.env"
   cp "$work/case/.env" "$work/before"
 }
@@ -40,14 +40,14 @@ prepare(){
 run_token(){
   out="$(cd "$work/case" && ensure_runner_token 2>&1)"
   rc=$?
-  token="$(sed -n 's/^ARTEX_RUNNER_TOKEN=//p' "$work/case/.env")"
+  token="$(sed -n 's/^RURU_RUNNER_TOKEN=//p' "$work/case/.env")"
 }
 
 # others_untouched: every line but the token's is as it was, and the token still
 # has exactly one line.
 others_untouched(){
-  diff <(grep -v '^ARTEX_RUNNER_TOKEN=' "$work/before") <(grep -v '^ARTEX_RUNNER_TOKEN=' "$work/case/.env") >/dev/null \
-    && [ "$(grep -c '^ARTEX_RUNNER_TOKEN=' "$work/case/.env")" = 1 ]
+  diff <(grep -v '^RURU_RUNNER_TOKEN=' "$work/before") <(grep -v '^RURU_RUNNER_TOKEN=' "$work/case/.env") >/dev/null \
+    && [ "$(grep -c '^RURU_RUNNER_TOKEN=' "$work/case/.env")" = 1 ]
 }
 
 # replaced NAME VALUE: VALUE is a token that nothing expands. It must give way
@@ -63,7 +63,7 @@ replaced(){
   esac
   [ "$(printf '%s' "$out" | grep -c '')" = 1 ] || problems="$problems, not exactly one line printed"
   case "$out" in
-    *ARTEX_RUNNER_TOKEN*.env*) ;;
+    *RURU_RUNNER_TOKEN*.env*) ;;
     *) problems="$problems, the line names neither the variable nor the file" ;;
   esac
   case "$out" in
@@ -126,7 +126,7 @@ run_suite(){
   esac
   case "$out" in
     *unexpanded*) problems="$problems, announced as an unexpanded token" ;;
-    *"ARTEX_RUNNER_TOKEN generated"*) ;;
+    *"RURU_RUNNER_TOKEN generated"*) ;;
     *) problems="$problems, the ordinary note is missing" ;;
   esac
   if [ -z "$problems" ]; then ok_case "empty value: generated"; else bad_case "empty value: generated:${problems#,}"; fi

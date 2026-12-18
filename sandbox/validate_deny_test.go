@@ -21,7 +21,7 @@ func TestValidateExecRequestBoundsDenyRules(t *testing.T) {
 		tooMany.DenyRules = append(tooMany.DenyRules, DenyRule{Kind: "fuzzy_domain", Pattern: pat})
 	}
 	if err := ValidateExecRequest(&tooMany); err == nil || !strings.Contains(err.Error(), "MAX_ARG_STRLEN") {
-		t.Fatalf("oversized ARTEX_DENY_RULES accepted: %v", err)
+		t.Fatalf("oversized RURU_DENY_RULES accepted: %v", err)
 	}
 
 	longKind := ExecRequest{Argv: []string{"true"}, DenyRules: []DenyRule{

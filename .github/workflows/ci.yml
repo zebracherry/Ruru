@@ -58,7 +58,7 @@ jobs:
             helm:
               - 'deploy/helm/**'
               - 'sandbox/**'
-              - 'cmd/artex-runner/**'
+              - 'cmd/ruru-runner/**'
               - 'go.mod'
               - 'go.sum'
               - '.github/**'
@@ -85,18 +85,18 @@ jobs:
       postgres:
         image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
-          POSTGRES_USER: artex
+          POSTGRES_USER: ruru
           POSTGRES_PASSWORD: testpass
-          POSTGRES_DB: artextest
+          POSTGRES_DB: rurutest
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U artex"
+          --health-cmd "pg_isready -U ruru"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env: &go-env
-      ARTEX_PG_DSN: postgres://artex:testpass@localhost:5432/artextest?sslmode=disable
+      RURU_PG_DSN: postgres://ruru:testpass@localhost:5432/rurutest?sslmode=disable
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -127,17 +127,17 @@ jobs:
           chmod 755 "$root_test_dir"
           trap 'sudo rm -rf "$root_test_dir"' EXIT
           go test -race -c -o "$root_test_dir/server.test" ./server
-          sudo env -u ARTEX_PG_DSN "$root_test_dir/server.test" -test.v \
+          sudo env -u RURU_PG_DSN "$root_test_dir/server.test" -test.v \
             -test.run 'Test(PermissionMigration|RunDir|ShareTask|ShareRun|ShareWith|TaskArchiveRestoreRunDirOwnership|PrepareExecPrivilege|IsolationSelf|LockDown|OpenJepaDir)'
       - name: online index scripts
         # Apply and roll back scripts/sql on a database built here from
-        # db/schema.sql and db/migrations. The job-level artextest database
+        # db/schema.sql and db/migrations. The job-level rurutest database
         # never gets the schema (packages use suffixed databases), and cached
         # test results mean no test database is guaranteed to exist.
         env:
-          SQL_DSN: postgres://artex:testpass@localhost:5432/artextest_sqlscripts?sslmode=disable
+          SQL_DSN: postgres://ruru:testpass@localhost:5432/rurutest_sqlscripts?sslmode=disable
         run: |
-          psql "$ARTEX_PG_DSN" -X -v ON_ERROR_STOP=1 -c 'CREATE DATABASE artextest_sqlscripts'
+          psql "$RURU_PG_DSN" -X -v ON_ERROR_STOP=1 -c 'CREATE DATABASE rurutest_sqlscripts'
           psql "$SQL_DSN" -X -q -v ON_ERROR_STOP=1 -f db/schema.sql
           for f in db/migrations/*.sql; do psql "$SQL_DSN" -X -q -v ON_ERROR_STOP=1 -f "$f"; done
           psql "$SQL_DSN" -X -v ON_ERROR_STOP=1 -f scripts/sql/20261115-task-query-indexes.sql

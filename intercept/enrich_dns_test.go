@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/enrich"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/enrich"
+	"github.com/zebracherry/ruru/intercept"
 
 	"github.com/miekg/dns"
 )
@@ -28,7 +28,7 @@ type dnsServer struct {
 }
 
 // startDNSServer starts the server and points the engines built after it at
-// it, through ARTEX_DNS_RESOLVERS.
+// it, through RURU_DNS_RESOLVERS.
 func startDNSServer(t *testing.T) *dnsServer {
 	t.Helper()
 	pc, err := net.ListenPacket("udp", "127.0.0.1:0")
@@ -39,7 +39,7 @@ func startDNSServer(t *testing.T) *dnsServer {
 	srv := &dns.Server{PacketConn: pc, Handler: dns.HandlerFunc(s.serve)}
 	go func() { _ = srv.ActivateAndServe() }()
 	t.Cleanup(func() { _ = srv.Shutdown() })
-	t.Setenv("ARTEX_DNS_RESOLVERS", pc.LocalAddr().String())
+	t.Setenv("RURU_DNS_RESOLVERS", pc.LocalAddr().String())
 	return s
 }
 

@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpool"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/llmpool"
 	"github.com/Autumn-27/norma/llm"
 )
 

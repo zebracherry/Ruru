@@ -7,16 +7,16 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/internal/managementnet"
+	"github.com/zebracherry/ruru/internal/managementnet"
 )
 
 // EnvADBAllowEndpoints is the task egress proxy's list of exact ip:port ADB
-// endpoints (the operator-configured ARTEX_ADB_ENDPOINTS, filtered to valid IP
+// endpoints (the operator-configured RURU_ADB_ENDPOINTS, filtered to valid IP
 // literals by the runner). A worker's SOCKS5 CONNECT to one of these exact
 // endpoints is allowed even when the address is private or in the never-list;
 // it is never an HTTP/HTTPS target, never a CIDR, and never written to
 // task_scope.
-const EnvADBAllowEndpoints = "ARTEX_ADB_ALLOW_ENDPOINTS"
+const EnvADBAllowEndpoints = "RURU_ADB_ALLOW_ENDPOINTS"
 
 // ParseADBAllowEndpoints parses a comma- or whitespace-separated list of exact
 // ip:port endpoints. Entries that are not an IP literal with a port (CIDR,
@@ -95,18 +95,18 @@ func FormatADBAllowEndpoints(eps []netip.AddrPort) string {
 }
 
 // ADBDeviceConfigured reports whether the current process has both at least one
-// valid ADB endpoint (ARTEX_ADB_ENDPOINTS) and a valid pinned device serial
-// (ARTEX_ADB_SERIAL) configured in its environment. This checks static
+// valid ADB endpoint (RURU_ADB_ENDPOINTS) and a valid pinned device serial
+// (RURU_ADB_SERIAL) configured in its environment. This checks static
 // configuration only (not live ADB reachability): when true, device-required
 // Android frontier cells participate in coverage-mode completion checks rather
 // than being auto-skipped, and an operator can waive them if the device is
 // unavailable.
 func ADBDeviceConfigured() bool {
-	eps, _ := ParseADBAllowEndpoints(os.Getenv("ARTEX_ADB_ENDPOINTS"))
+	eps, _ := ParseADBAllowEndpoints(os.Getenv("RURU_ADB_ENDPOINTS"))
 	if len(eps) == 0 {
 		return false
 	}
-	return ValidADBSerial(strings.TrimSpace(os.Getenv("ARTEX_ADB_SERIAL")))
+	return ValidADBSerial(strings.TrimSpace(os.Getenv("RURU_ADB_SERIAL")))
 }
 
 // IsADBEndpoint reports whether addr and port are one of the policy's exact

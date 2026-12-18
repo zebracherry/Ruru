@@ -53,12 +53,12 @@ func newCaptureExecBackend(t *testing.T, f *captureExecDocker, upstream string) 
 }
 
 // TestDockerCaptureExecPreservesDenyRules verifies that a capture-enabled Exec
-// preserves ARTEX_DENY_RULES in the egress proxy environment alongside the
+// preserves RURU_DENY_RULES in the egress proxy environment alongside the
 // capture chain settings, and updates the scope fingerprint (recreating the
 // proxy) whenever deny rules change.
 func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
 	f := &captureExecDocker{}
-	b := newCaptureExecBackend(t, f, "artex:8788")
+	b := newCaptureExecBackend(t, f, "ruru:8788")
 	ca, _ := testCert(t, true)
 	ctx := context.Background()
 
@@ -81,24 +81,24 @@ func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
 	if len(proxies) != 1 {
 		t.Fatalf("got %d proxy creates, want 1", len(proxies))
 	}
-	if !slices.Contains(proxies[0], EnvCaptureUpstream+"=artex:8788") ||
+	if !slices.Contains(proxies[0], EnvCaptureUpstream+"=ruru:8788") ||
 		!slices.Contains(proxies[0], EnvCaptureToken+"=token-1") ||
-		!slices.Contains(proxies[0], "ARTEX_CAPTURE_DIRECT_PORT=3129") {
+		!slices.Contains(proxies[0], "RURU_CAPTURE_DIRECT_PORT=3129") {
 		t.Fatalf("first proxy env = %v, want capture upstream, token, and direct port", proxies[0])
 	}
-	rawFirst := envValue(proxies[0], "ARTEX_DENY_RULES")
+	rawFirst := envValue(proxies[0], "RURU_DENY_RULES")
 	if rawFirst == "" {
-		t.Fatalf("first proxy env = %v, missing ARTEX_DENY_RULES", proxies[0])
+		t.Fatalf("first proxy env = %v, missing RURU_DENY_RULES", proxies[0])
 	}
 	var gotFirst []DenyRule
 	if err := json.Unmarshal([]byte(rawFirst), &gotFirst); err != nil {
-		t.Fatalf("unmarshal first ARTEX_DENY_RULES=%q: %v", rawFirst, err)
+		t.Fatalf("unmarshal first RURU_DENY_RULES=%q: %v", rawFirst, err)
 	}
 	if !slices.Equal(gotFirst, firstRules) {
-		t.Fatalf("first ARTEX_DENY_RULES = %+v, want %+v", gotFirst, firstRules)
+		t.Fatalf("first RURU_DENY_RULES = %+v, want %+v", gotFirst, firstRules)
 	}
 	firstHash := b.tasks["t-cap-deny"].scopeHash
-	wantFirstHash := scopeFingerprint([]string{"allowed.example"}, nil, firstRules) + "|capture=artex:8788|" + DefaultCaptureNet + "|token-1"
+	wantFirstHash := scopeFingerprint([]string{"allowed.example"}, nil, firstRules) + "|capture=ruru:8788|" + DefaultCaptureNet + "|token-1"
 	if firstHash != wantFirstHash {
 		t.Fatalf("first scopeHash = %q, want %q", firstHash, wantFirstHash)
 	}
@@ -112,7 +112,7 @@ func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
 	}
 
 	// Updating deny rules while capture stays on must change scopeHash and
-	// recreate the proxy with the new ARTEX_DENY_RULES and capture env intact.
+	// recreate the proxy with the new RURU_DENY_RULES and capture env intact.
 	secondRules := []DenyRule{
 		{Kind: "exact_domain", Pattern: "admin.allowed.example"},
 		{Kind: "cidr", Pattern: "198.51.100.0/24"},
@@ -125,7 +125,7 @@ func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
 	if secondHash == firstHash {
 		t.Fatalf("scopeHash did not change after deny rule update: %q", secondHash)
 	}
-	wantSecondHash := scopeFingerprint([]string{"allowed.example"}, nil, secondRules) + "|capture=artex:8788|" + DefaultCaptureNet + "|token-1"
+	wantSecondHash := scopeFingerprint([]string{"allowed.example"}, nil, secondRules) + "|capture=ruru:8788|" + DefaultCaptureNet + "|token-1"
 	if secondHash != wantSecondHash {
 		t.Fatalf("second scopeHash = %q, want %q", secondHash, wantSecondHash)
 	}
@@ -134,16 +134,16 @@ func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
 	if len(proxies) != 2 {
 		t.Fatalf("got %d proxy creates after deny rule update, want 2", len(proxies))
 	}
-	if !slices.Contains(proxies[1], EnvCaptureUpstream+"=artex:8788") ||
+	if !slices.Contains(proxies[1], EnvCaptureUpstream+"=ruru:8788") ||
 		!slices.Contains(proxies[1], EnvCaptureToken+"=token-1") {
 		t.Fatalf("second proxy env = %v, lost capture chain settings", proxies[1])
 	}
-	rawSecond := envValue(proxies[1], "ARTEX_DENY_RULES")
+	rawSecond := envValue(proxies[1], "RURU_DENY_RULES")
 	var gotSecond []DenyRule
 	if err := json.Unmarshal([]byte(rawSecond), &gotSecond); err != nil {
-		t.Fatalf("unmarshal second ARTEX_DENY_RULES=%q: %v", rawSecond, err)
+		t.Fatalf("unmarshal second RURU_DENY_RULES=%q: %v", rawSecond, err)
 	}
 	if !slices.Equal(gotSecond, secondRules) {
-		t.Fatalf("second ARTEX_DENY_RULES = %+v, want %+v", gotSecond, secondRules)
+		t.Fatalf("second RURU_DENY_RULES = %+v, want %+v", gotSecond, secondRules)
 	}
 }

@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/zebracherry/ruru/sandbox"
 )
 
 // registerRecordingProxy registers proxyURL as the recording proxy for one
@@ -166,7 +166,7 @@ func TestSandboxDialerOpensOnlyTheRecordingProxyHop(t *testing.T) {
 }
 
 // With traffic capture on, WebFetch goes through the recording proxy on
-// loopback. In ARTEX_SANDBOX=required mode it now reaches the proxy without
+// loopback. In RURU_SANDBOX=required mode it now reaches the proxy without
 // loopback in the task scope, and the target and every redirect hop are still
 // checked against the egress policy before the proxy is asked for them.
 func TestSandboxWebFetchThroughRecordingProxy(t *testing.T) {

@@ -217,7 +217,7 @@ func TestNewClientValidatesItsAddress(t *testing.T) {
 			t.Errorf("newClient(%q) accepted, base %q", bad, c.base)
 		}
 	}
-	for _, good := range []string{"http://jepa:8790", "https://jepa.internal:8790/", " http://127.0.0.1:8790 ", "unix:///run/artex/jepa.sock"} {
+	for _, good := range []string{"http://jepa:8790", "https://jepa.internal:8790/", " http://127.0.0.1:8790 ", "unix:///run/ruru/jepa.sock"} {
 		if _, err := newClient(good, testToken, time.Second, time.Second); err != nil {
 			t.Errorf("newClient(%q): %v", good, err)
 		}

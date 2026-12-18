@@ -9,12 +9,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/sandbox"
 )
 
 // An http tool with use_recording_proxy goes through the recording proxy on
-// loopback while capture is on. In ARTEX_SANDBOX=required mode the transport
+// loopback while capture is on. In RURU_SANDBOX=required mode the transport
 // opens that proxy as a hop without loopback in the task scope; without the
 // hop, or for any other loopback address, the dial is still refused, and the
 // target and every redirect hop stay checked against the egress policy.

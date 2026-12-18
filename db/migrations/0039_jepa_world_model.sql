@@ -1,4 +1,4 @@
--- World model sidecar (artex-jepa). Two per-task tables of display and audit
+-- World model sidecar (ruru-jepa). Two per-task tables of display and audit
 -- data. Neither is an exploration node and no agent reads them: the planner
 -- only ever sees the advisory hint a surprise may write, never these rows.
 --

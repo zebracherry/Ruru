@@ -34,7 +34,7 @@ ingest: do not call `ingest_android_surface` again.
 ls ../*/android_surface.json ../*/*.apk ../main/uploads/*.apk 2>/dev/null
 cp ../<run directory>/<file>.apk ./app.apk
 sha256sum ./app.apk
-artex-android-surface -o android_surface.json ./app.apk
+ruru-android-surface -o android_surface.json ./app.apk
 ```
 
 A task can hold more than one build of the same package. Before you rebuild
@@ -98,7 +98,7 @@ adb shell getprop ro.build.type  # user, userdebug or eng
 adb shell getprop ro.product.cpu.abilist
 ```
 
-- **Serial.** The task's `adb` is pinned to one serial (`ARTEX_ADB_SERIAL`);
+- **Serial.** The task's `adb` is pinned to one serial (`RURU_ADB_SERIAL`);
   it is already selected, so never pass `-s`. Another serial is refused with
   `device is not allowed for this task`. `adb devices` that prints only the
   header, or `no Android device endpoint is configured for this task`, means
@@ -416,7 +416,7 @@ app's own log, and on a debuggable build read the session value from storage
 (section 8).
 
 A replay is recorded only while traffic capture is on for the task: the
-`traffic_search` tool is then available to you and `/etc/artex-capture/ca.pem`
+`traffic_search` tool is then available to you and `/etc/ruru-capture/ca.pem`
 exists in the worker. With capture off the replay still works and leaves no
 exchange: say so in the fact, and ask the operator to turn capture on when the
 evidence needs an exchange id.
@@ -431,7 +431,7 @@ Traffic of the app itself is captured only when all of these hold:
    the operator). An external device cannot reach the task proxy and
    `adb reverse` is refused, so do not set a proxy yourself and never point
    the device at a proxy outside the task.
-3. The capture certificate of the task (`/etc/artex-capture/ca.pem`, present
+3. The capture certificate of the task (`/etc/ruru-capture/ca.pem`, present
    only while traffic capture is on) is installed on the device as a user
    certificate. If it is not, ask the operator; do not write to the system
    trust store.

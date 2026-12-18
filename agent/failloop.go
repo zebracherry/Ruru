@@ -52,11 +52,11 @@ func failLoopGuardFromContext(ctx context.Context) bool {
 
 // failLoopDefaultRepeat mirrors pollLoopDefaultRepeat: three identical
 // deterministic failures mean retrying again cannot change the outcome.
-// ARTEX_FAILLOOP_REPEAT overrides it (2–100); an unset or invalid value keeps 3.
+// RURU_FAILLOOP_REPEAT overrides it (2–100); an unset or invalid value keeps 3.
 const failLoopDefaultRepeat = 3
 
 func failLoopRepeatThreshold() int {
-	return envIntInRange("ARTEX_FAILLOOP_REPEAT", failLoopDefaultRepeat, 2, 100)
+	return envIntInRange("RURU_FAILLOOP_REPEAT", failLoopDefaultRepeat, 2, 100)
 }
 
 type failCall struct {

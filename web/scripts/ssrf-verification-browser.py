@@ -1,5 +1,5 @@
 """Isolated static-build regression. All API requests are mocked; no SRC URL is fetched.
-ARTEX_TEST_URL=http://127.0.0.1:18956 python3 scripts/ssrf-verification-browser.py
+RURU_TEST_URL=http://127.0.0.1:18956 python3 scripts/ssrf-verification-browser.py
 """
 import json
 import os
@@ -11,12 +11,12 @@ with sync_playwright() as p:
     browser = p.chromium.launch(channel='chromium', headless=True, args=['--no-sandbox'])
     for width in [375, 1440]:
         context = browser.new_context(viewport={'width': width, 'height': 900})
-        context.add_init_script("localStorage.setItem('artex_token','x.eyJzdWIiOiJzc3JmLXRlc3QifQ.x')")
+        context.add_init_script("localStorage.setItem('ruru_token','x.eyJzdWIiOiJzc3JmLXRlc3QifQ.x')")
         config = {'url': ''}
         writes = []
         fail = {'load': True, 'save': False}
         unexpected = []
-        origin = os.environ.get('ARTEX_TEST_URL', 'http://127.0.0.1:18956')
+        origin = os.environ.get('RURU_TEST_URL', 'http://127.0.0.1:18956')
 
         def settings_put(response):
             return response.request.method == 'PUT' and response.url.split('?')[0].endswith('/api/settings/ssrf-verification')
@@ -102,5 +102,5 @@ with sync_playwright() as p:
         results.append({'width': width, 'passed': True, 'checks': 'load retry, failed save retention, exact URL round-trip, reload, clear/save, independent DNSLog card, no external requests, layout'})
         context.close()
     browser.close()
-Path(os.environ.get('ARTEX_TEST_RESULTS', 'ssrf-browser-results.json')).write_text(json.dumps(results, indent=2))
+Path(os.environ.get('RURU_TEST_RESULTS', 'ssrf-browser-results.json')).write_text(json.dumps(results, indent=2))
 print(json.dumps(results))

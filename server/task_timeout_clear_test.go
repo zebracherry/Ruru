@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/jackc/pgx/v5"
 )
@@ -39,14 +39,14 @@ func isolateTimeoutTestDB(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse PostgreSQL DSN: %v", err)
 	}
-	dbName := fmt.Sprintf("artex_tc_%d_%d_%d", os.Getpid(), time.Now().Unix()%100000, timeoutTestDBSeq.Add(1))
+	dbName := fmt.Sprintf("ruru_tc_%d_%d_%d", os.Getpid(), time.Now().Unix()%100000, timeoutTestDBSeq.Add(1))
 	isoURL := *u
 	isoURL.Path = "/" + dbName
 	adminURL := *u
 	adminURL.Path = "/postgres"
 	adminDSN := adminURL.String()
 
-	t.Setenv("ARTEX_PG_DSN", isoURL.String())
+	t.Setenv("RURU_PG_DSN", isoURL.String())
 	t.Cleanup(func() {
 		admin, err := sql.Open("pgx", adminDSN)
 		if err != nil {

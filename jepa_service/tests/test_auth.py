@@ -49,7 +49,7 @@ def test_auth_comes_before_any_other_check(call):
 
 
 def test_logs_hold_neither_token_nor_body(call, token, caplog):
-    caplog.set_level(logging.INFO, logger="artex-jepa")
+    caplog.set_level(logging.INFO, logger="ruru-jepa")
     marker = "BODY-MARKER-55aa"
     call("POST", "/v1/score_batch", {"v": 1, "items": [marker]}, token=token)
     call("POST", "/v1/score_batch", {"v": 1, "items": [marker]}, token=token + "x")
@@ -68,15 +68,15 @@ def test_short_token_is_refused(tmp_path):
 
 
 def test_main_refuses_to_start_without_token(monkeypatch):
-    monkeypatch.delenv("ARTEX_JEPA_TOKEN", raising=False)
+    monkeypatch.delenv("RURU_JEPA_TOKEN", raising=False)
     assert serve.main() == 2
-    monkeypatch.setenv("ARTEX_JEPA_TOKEN", "too-short")
+    monkeypatch.setenv("RURU_JEPA_TOKEN", "too-short")
     assert serve.main() == 2
 
 
 # Tokens that nothing expanded. A Compose .env runs no command, and a Secret
 # or an env file read as it is expands no variable either.
-UNEXPANDED = ("$(openssl rand -hex 32)", "${ARTEX_JEPA_TOKEN_FROM_A_VAULT}", "0123456789abcdef$(id)")
+UNEXPANDED = ("$(openssl rand -hex 32)", "${RURU_JEPA_TOKEN_FROM_A_VAULT}", "0123456789abcdef$(id)")
 
 
 def test_unexpanded_token_is_refused(tmp_path):
@@ -93,8 +93,8 @@ def test_main_refuses_to_start_with_an_unexpanded_token(monkeypatch, caplog):
     # Without the refusal main would listen and never return: fail instead.
     monkeypatch.setattr(serve, "make_server", listen)
     for bad in UNEXPANDED:
-        monkeypatch.setenv("ARTEX_JEPA_TOKEN", bad)
-        with caplog.at_level(logging.ERROR, logger="artex-jepa"):
+        monkeypatch.setenv("RURU_JEPA_TOKEN", bad)
+        with caplog.at_level(logging.ERROR, logger="ruru-jepa"):
             assert serve.main() == 2
         assert "unexpanded" in caplog.text
         assert bad not in caplog.text

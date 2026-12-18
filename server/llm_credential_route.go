@@ -3,8 +3,8 @@ package server
 import (
 	"strings"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
 )
 
 func sameLLMCredentialRoute(cfg agent.Config, provider, baseURL, proxy string) bool {

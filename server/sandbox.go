@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/sandbox"
 )
 
 // SandboxClient is the subset of *sandbox.Client used by the panel server & engine.
@@ -45,7 +45,7 @@ func (s *Server) pauseTaskForSandboxFailure(taskID string, runnerErr error) {
 }
 
 // WithSandbox configures the panel's sandbox execution mode ("required" or "off")
-// and its artex-runner client (CONTRACT.md §6).
+// and its ruru-runner client (CONTRACT.md §6).
 func WithSandbox(client SandboxClient, mode string) Option {
 	return func(s *Server) {
 		s.sandboxClient = client
@@ -53,25 +53,25 @@ func WithSandbox(client SandboxClient, mode string) Option {
 	}
 }
 
-// LogSandboxOffBanner logs one prominent startup warning when ARTEX_SANDBOX=off
+// LogSandboxOffBanner logs one prominent startup warning when RURU_SANDBOX=off
 // is explicitly selected (CONTRACT.md §6).
 func LogSandboxOffBanner() {
 	bar := strings.Repeat("!", 78)
 	log.Print("[sandbox] " + bar)
-	log.Print("[sandbox] !! WARNING: SANDBOX IS OFF (ARTEX_SANDBOX=off) — EXPLICIT DEGRADED MODE.")
+	log.Print("[sandbox] !! WARNING: SANDBOX IS OFF (RURU_SANDBOX=off) — EXPLICIT DEGRADED MODE.")
 	log.Print("[sandbox] !! Agent commands will execute locally on the panel container instead of")
-	log.Print("[sandbox] !! isolated per-task artex-worker containers. Do not use with untrusted targets.")
+	log.Print("[sandbox] !! isolated per-task ruru-worker containers. Do not use with untrusted targets.")
 	log.Print("[sandbox] " + bar)
 }
 
-// checkSandboxReady verifies artex-runner is reachable and connected to Docker
-// before starting a task in ARTEX_SANDBOX=required mode.
+// checkSandboxReady verifies ruru-runner is reachable and connected to Docker
+// before starting a task in RURU_SANDBOX=required mode.
 func (s *Server) checkSandboxReady(ctx context.Context) error {
 	if s.sandboxMode != sandbox.ModeRequired {
 		return nil
 	}
 	if s.sandboxClient == nil {
-		return fmt.Errorf("%w: ARTEX_SANDBOX=required but no runner client is configured (set ARTEX_RUNNER_URL and ARTEX_RUNNER_TOKEN)", sandbox.ErrRunnerUnavailable)
+		return fmt.Errorf("%w: RURU_SANDBOX=required but no runner client is configured (set RURU_RUNNER_URL and RURU_RUNNER_TOKEN)", sandbox.ErrRunnerUnavailable)
 	}
 	hctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()

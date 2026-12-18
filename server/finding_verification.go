@@ -13,9 +13,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/evidence"
 	"github.com/andybalholm/brotli"
 )
 

@@ -21,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
+	"github.com/zebracherry/ruru/egress"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 	xproxy "golang.org/x/net/proxy"
 )
@@ -44,17 +44,17 @@ import (
 // token is refused, so a header a model controls cannot point the proxy at a
 // port of the panel; a request inside an intercepted tunnel is never read for
 // one, so the route of a connection cannot be changed once it is open.
-const CaptureMarkerUser = "artex-capture"
+const CaptureMarkerUser = "ruru-capture"
 
 // pinLegUser is the Proxy-Authorization user the recording proxy sends to its
 // own pinned leg; the password is the ticket of one PinUpstream call.
-const pinLegUser = "artex-pin"
+const pinLegUser = "ruru-pin"
 
 // TaskMarkerUser is the Proxy-Authorization user for unpaced panel HTTP
 // clients (WebFetch, custom HTTP tools) attributing traffic to a task in
 // non-sandbox mode. Local Bash uses egress.PaceUser so the recording proxy
 // both paces and attributes the connection.
-const TaskMarkerUser = "artex-task"
+const TaskMarkerUser = "ruru-task"
 
 // pinAcceptWait bounds how long PinUpstream waits for the recording proxy to
 // accept the connection it pins.
@@ -377,7 +377,7 @@ func (t *Traffic) rememberFingerprintFlow(f *mproxy.Flow) {
 
 // rememberFlowStart starts the clock of a flow. It is called once the request
 // is about to leave for the target, after the pacing wait: time the request
-// spent queued by ARTEX itself must not read as a slow target.
+// spent queued by RURU itself must not read as a slow target.
 func (t *Traffic) rememberFlowStart(f *mproxy.Flow) {
 	if f != nil {
 		t.flowStarts.Store(keyOf(f), time.Now())

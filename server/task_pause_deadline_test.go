@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/zebracherry/ruru/agent"
 )
 
 func TestTaskPauseReportsLocalCleanupFailure(t *testing.T) {

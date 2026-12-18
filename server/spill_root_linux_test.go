@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/zebracherry/ruru/agent"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

@@ -13,4 +13,4 @@ trigger one read to check for a lost response. A failed read disables editing
 until reload. Switching tasks cancels pending requests.
 
 Run `web/scripts/dreamer-settings-browser.py` against a static build at
-`ARTEX_TEST_URL` to check the controls and graph labels with fixture APIs.
+`RURU_TEST_URL` to check the controls and graph labels with fixture APIs.

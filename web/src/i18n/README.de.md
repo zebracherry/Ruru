@@ -12,7 +12,7 @@ und API-Beispiele unverändert.
 Derzeit stehen Englisch (`en`), Türkisch (`tr`), Französisch (`fr`),
 brasilianisches Portugiesisch (`pt-BR`), vereinfachtes Chinesisch (`zh-CN`)
 und Vietnamesisch (`vi`) zur Verfügung. Die Sprachauswahl in den Einstellungen
-übernimmt die Einträge direkt aus `LOCALES`. Eine im Browser unter `artex.locale`
+übernimmt die Einträge direkt aus `LOCALES`. Eine im Browser unter `ruru.locale`
 gespeicherte Auswahl hat Vorrang. Andernfalls prüft die Anwendung für jede
 bevorzugte Browsersprache zuerst das vollständige Sprachkürzel und dann die
 Grundsprache. Für alle chinesischen Sprachvarianten verwendet sie das Wörterbuch

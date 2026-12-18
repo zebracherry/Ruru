@@ -1,1 +1,1 @@
-"""artex-jepa: optional world model scorer of the ARTEX panel."""
+"""ruru-jepa: optional world model scorer of the RURU panel."""

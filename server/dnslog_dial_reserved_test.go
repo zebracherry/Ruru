@@ -12,7 +12,7 @@ import (
 // does not open them.
 func TestDNSLogDialControlRefusesReservedRanges(t *testing.T) {
 	for _, local := range []string{"", "1"} {
-		t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", local)
+		t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", local)
 		for _, ip := range []string{
 			"0.0.0.0", "0.1.2.3", "0.255.255.255", "::ffff:0.1.2.3",
 			"240.0.0.1", "250.1.2.3", "255.255.255.255", "::ffff:240.0.0.1",
@@ -20,7 +20,7 @@ func TestDNSLogDialControlRefusesReservedRanges(t *testing.T) {
 			"2001::1", "2001:0:7f00:1::1", "2001:0:a9fe:a9fe::1", "2001:1ff:ffff:ffff:ffff:ffff:ffff:ffff",
 		} {
 			if dnslogDialControl("tcp", net.JoinHostPort(ip, "443"), nil) == nil {
-				t.Errorf("allowed %s (ARTEX_DNSLOG_ALLOW_LOCAL=%q)", ip, local)
+				t.Errorf("allowed %s (RURU_DNSLOG_ALLOW_LOCAL=%q)", ip, local)
 			}
 		}
 		// The neighbours of each range stay reachable.
@@ -29,7 +29,7 @@ func TestDNSLogDialControlRefusesReservedRanges(t *testing.T) {
 			"2001:200::1", "2001:4860:4860::8888", "2003::1", "2001:db8::1", "2000::1",
 		} {
 			if err := dnslogDialControl("tcp", net.JoinHostPort(ip, "443"), nil); err != nil {
-				t.Errorf("refused %s (ARTEX_DNSLOG_ALLOW_LOCAL=%q): %v", ip, local, err)
+				t.Errorf("refused %s (RURU_DNSLOG_ALLOW_LOCAL=%q): %v", ip, local, err)
 			}
 		}
 	}

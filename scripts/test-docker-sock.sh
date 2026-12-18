@@ -101,7 +101,7 @@ run_suite(){
   resolves "linux: rootless context socket used" "$sock_path"
   DOCKER_SOCK_RESOLVED="$sock_path"
   out="$(persist_docker_sock)"
-  [ "$out" = "SET_ENV ARTEX_DOCKER_SOCK=$sock_path" ] \
+  [ "$out" = "SET_ENV RURU_DOCKER_SOCK=$sock_path" ] \
     && ok_case "linux: non-default socket persisted to .env" || bad_case "linux: non-default socket persisted (got: $out)"
 
   # 3. Docker Desktop for Linux runs in a VM: validate its per-user socket, mount

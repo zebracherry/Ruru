@@ -39,7 +39,7 @@ function browser(href) {
 }
 
 test("task tabs survive back and forward without erasing id, focus or hash", () => {
-  const b = browser("https://artex.test/function/tasks/detail?id=7&approval=9#event");
+  const b = browser("https://ruru.test/function/tasks/detail?id=7&approval=9#event");
   updateQuery({ tab: "findings" });
   updateQuery({ tab: "report" });
   b.go(-1);
@@ -54,7 +54,7 @@ test("task tabs survive back and forward without erasing id, focus or hash", () 
 });
 
 test("repeated selection and reads do not create history entries", () => {
-  const b = browser("https://artex.test/function/tasks?tab=archived");
+  const b = browser("https://ruru.test/function/tasks?tab=archived");
   updateQuery({ tab: "archived" });
   readQuery(b.search, "tab", "current");
   assert.equal(b.entries.length, 1);
@@ -62,7 +62,7 @@ test("repeated selection and reads do not create history entries", () => {
 });
 
 test("a new selection after back drops only the forward branch", () => {
-  const b = browser("https://artex.test/chat?c=1");
+  const b = browser("https://ruru.test/chat?c=1");
   updateQuery({ c: "2" });
   updateQuery({ c: "3" });
   b.go(-1);
@@ -72,7 +72,7 @@ test("a new selection after back drops only the forward branch", () => {
 });
 
 test("chat switches remove focus only from the new entry and preserve draft", () => {
-  const b = browser("https://artex.test/chat?c=1&approval=99");
+  const b = browser("https://ruru.test/chat?c=1&approval=99");
   updateQuery({ c: "2", approval: null });
   updateQuery({ c: "", approval: null });
   assert.equal(new URL(window.location.href).searchParams.get("c"), "");
@@ -83,7 +83,7 @@ test("chat switches remove focus only from the new entry and preserve draft", ()
 });
 
 test("restoring a preference replaces only the initial entry", () => {
-  const b = browser("https://artex.test/function/findings");
+  const b = browser("https://ruru.test/function/findings");
   updateQuery({ view: "grouped" }, "replace");
   assert.equal(b.entries.length, 1);
   updateQuery({ view: "asset" });
@@ -104,7 +104,7 @@ test("finding return destinations are local and preserve the task context", () =
 
 test("the user navigation uses logical alignment utilities", () => {
   const navUser = readFileSync(
-    process.env.ARTEX_NAV_USER_SOURCE ?? new URL("../app/(main)/_components/sidebar/nav-user.tsx", import.meta.url),
+    process.env.RURU_NAV_USER_SOURCE ?? new URL("../app/(main)/_components/sidebar/nav-user.tsx", import.meta.url),
     "utf8",
   );
   const physicalUtilities = navUser.match(/\b(?:ml|mr)-[^\s"']+|\btext-(?:left|right)\b/g) ?? [];

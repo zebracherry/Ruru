@@ -19,7 +19,7 @@ import (
 )
 
 // SchemaVersion identifies the JSON document emitted by this package.
-const SchemaVersion = "artex.android_surface.v1"
+const SchemaVersion = "ruru.android_surface.v1"
 
 const (
 	maxManifestBytes       = 8 << 20

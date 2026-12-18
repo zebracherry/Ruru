@@ -34,42 +34,42 @@ func (c Config) Enabled() bool {
 	return c.Mode != ModeOff || c.Record
 }
 
-// FromEnv reads the configuration from the ARTEX_JEPA_* variables. Without
+// FromEnv reads the configuration from the RURU_JEPA_* variables. Without
 // any of them the model is off and nothing is recorded.
 func FromEnv() (Config, error) {
 	c := Config{Mode: ModeOff, Timeout: 25 * time.Millisecond, TauSurprise: 1, TauUncertain: 0.5}
-	switch m := strings.ToLower(strings.TrimSpace(os.Getenv("ARTEX_JEPA_MODE"))); m {
+	switch m := strings.ToLower(strings.TrimSpace(os.Getenv("RURU_JEPA_MODE"))); m {
 	case "", ModeOff:
 	case ModeShadow, ModeActive:
 		c.Mode = m
 	default:
-		return c, errors.New("ARTEX_JEPA_MODE must be off, shadow or active")
+		return c, errors.New("RURU_JEPA_MODE must be off, shadow or active")
 	}
-	c.URL = strings.TrimSpace(os.Getenv("ARTEX_JEPA_URL"))
-	c.Token = strings.TrimSpace(os.Getenv("ARTEX_JEPA_TOKEN"))
+	c.URL = strings.TrimSpace(os.Getenv("RURU_JEPA_URL"))
+	c.Token = strings.TrimSpace(os.Getenv("RURU_JEPA_TOKEN"))
 	// A file that runs no command, such as a Compose .env, hands over
 	// $(openssl rand -hex 32) as written: those characters would be the token
 	// of every installation that copied the line.
 	if strings.Contains(c.Token, "$(") || strings.Contains(c.Token, "${") {
-		return c, errors.New("ARTEX_JEPA_TOKEN holds an unexpanded $( or ${: set it to what the command prints, not to the command")
+		return c, errors.New("RURU_JEPA_TOKEN holds an unexpanded $( or ${: set it to what the command prints, not to the command")
 	}
-	if v := strings.TrimSpace(os.Getenv("ARTEX_JEPA_RECORD")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("RURU_JEPA_RECORD")); v != "" {
 		on, err := strconv.ParseBool(v)
 		if err != nil {
-			return c, errors.New("ARTEX_JEPA_RECORD must be true or false")
+			return c, errors.New("RURU_JEPA_RECORD must be true or false")
 		}
 		c.Record = on
 	}
-	if v := strings.TrimSpace(os.Getenv("ARTEX_JEPA_TIMEOUT")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("RURU_JEPA_TIMEOUT")); v != "" {
 		d, err := time.ParseDuration(v)
 		if err != nil || d < time.Millisecond || d > time.Second {
-			return c, errors.New("ARTEX_JEPA_TIMEOUT must be a duration between 1ms and 1s")
+			return c, errors.New("RURU_JEPA_TIMEOUT must be a duration between 1ms and 1s")
 		}
 		c.Timeout = d
 	}
 	for name, dst := range map[string]*float32{
-		"ARTEX_JEPA_TAU_SURPRISE":  &c.TauSurprise,
-		"ARTEX_JEPA_TAU_UNCERTAIN": &c.TauUncertain,
+		"RURU_JEPA_TAU_SURPRISE":  &c.TauSurprise,
+		"RURU_JEPA_TAU_UNCERTAIN": &c.TauUncertain,
 	} {
 		v := strings.TrimSpace(os.Getenv(name))
 		if v == "" {
@@ -83,10 +83,10 @@ func FromEnv() (Config, error) {
 	}
 	if c.Mode != ModeOff {
 		if c.URL == "" || c.Token == "" {
-			return c, fmt.Errorf("ARTEX_JEPA_MODE=%s needs ARTEX_JEPA_URL and ARTEX_JEPA_TOKEN", c.Mode)
+			return c, fmt.Errorf("RURU_JEPA_MODE=%s needs RURU_JEPA_URL and RURU_JEPA_TOKEN", c.Mode)
 		}
 		if _, _, err := serviceAddr(c.URL); err != nil {
-			return c, fmt.Errorf("ARTEX_JEPA_URL: %w", err)
+			return c, fmt.Errorf("RURU_JEPA_URL: %w", err)
 		}
 	}
 	return c, nil

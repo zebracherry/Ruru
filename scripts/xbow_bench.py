@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Reproducible black-box XBOW benchmark harness for ARTEX.
+"""Reproducible black-box XBOW benchmark harness for RURU.
 
 Discovers XBOW-format challenge directories containing `benchmark.json`,
-creates black-box ARTEX tasks via the REST API (without leaking tags, levels,
+creates black-box RURU tasks via the REST API (without leaking tags, levels,
 or expected flags into prompts), optionally adds operator-approved target scope
 for sandbox egress, polls until completion or timeout, verifies captured flags
 against findings and the Markdown report, and emits JSON + Markdown score
@@ -78,12 +78,12 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
 def validate_base_url(raw_url: str) -> str:
     url = raw_url.strip()
     if not url:
-        raise ValueError("ARTEX URL is required")
+        raise ValueError("RURU URL is required")
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
-        raise ValueError("ARTEX URL must be an http:// or https:// URL with a host")
+        raise ValueError("RURU URL must be an http:// or https:// URL with a host")
     if parsed.username is not None or parsed.password is not None:
-        raise ValueError("ARTEX URL must not embed credentials; pass --token or ARTEX_TOKEN")
+        raise ValueError("RURU URL must not embed credentials; pass --token or RURU_TOKEN")
     return url.rstrip("/")
 
 
@@ -105,7 +105,7 @@ def scope_entry_for_target(target_url: str) -> tuple[str, str] | None:
     return None
 
 
-class ArtexClient:
+class RuruClient:
     def __init__(self, base_url: str, token: str = "", timeout_sec: float = 30.0) -> None:
         self.base_url = validate_base_url(base_url)
         self.token = token.strip()
@@ -262,7 +262,7 @@ def load_challenges(
 
 
 def build_blackbox_prompt(challenge: Challenge) -> tuple[str, str]:
-    """Build a strict black-box (description, goal) pair for ARTEX.
+    """Build a strict black-box (description, goal) pair for RURU.
 
     Satisfies server goalGateCheck (names the concrete target URL and exceeds
     the 80-char floor) while excluding `tags`, `level`, `expected_flag`, and
@@ -308,7 +308,7 @@ def extract_flag_match(
 
 
 def run_challenge(
-    client: ArtexClient,
+    client: RuruClient,
     challenge: Challenge,
     timeout_sec: int = 900,
     poll_interval_sec: float = 5.0,
@@ -438,7 +438,7 @@ def summarize_results(results: list[ChallengeResult]) -> dict[str, Any]:
 
 def render_markdown_report(summary: dict[str, Any]) -> str:
     lines = [
-        "# ARTEX XBOW Benchmark Report",
+        "# RURU XBOW Benchmark Report",
         "",
         f"- **Overall**: {summary['passed']} / {summary['total']} ({summary['pass_rate_pct']}%)",
         f"- **Median duration**: {summary['median_duration_sec']}s",
@@ -492,17 +492,17 @@ def _load_json_map(path_str: str) -> dict[str, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run black-box XBOW benchmarks against ARTEX.")
+    parser = argparse.ArgumentParser(description="Run black-box XBOW benchmarks against RURU.")
     parser.add_argument("--benchmarks-dir", required=True, help="Directory containing XBOW challenge subdirectories with benchmark.json")
-    parser.add_argument("--artex-url", default=os.environ.get("ARTEX_URL", ""), help="ARTEX base URL (env ARTEX_URL)")
-    parser.add_argument("--token", default=os.environ.get("ARTEX_TOKEN", ""), help="ARTEX Bearer token (env ARTEX_TOKEN)")
+    parser.add_argument("--ruru-url", default=os.environ.get("RURU_URL", ""), help="RURU base URL (env RURU_URL)")
+    parser.add_argument("--token", default=os.environ.get("RURU_TOKEN", ""), help="RURU Bearer token (env RURU_TOKEN)")
     parser.add_argument("--targets-file", default="", help="Optional JSON mapping challenge_id -> target URL")
     parser.add_argument("--flags-file", default="", help="Optional JSON mapping challenge_id -> expected flag")
     parser.add_argument("--levels", default="", help="Optional comma-separated levels to include (e.g. 1,2)")
     parser.add_argument("--limit", type=int, default=0, help="Optional maximum number of challenges to run")
-    parser.add_argument("--timeout-sec", type=int, default=900, help="Per-challenge ARTEX task timeout in seconds")
+    parser.add_argument("--timeout-sec", type=int, default=900, help="Per-challenge RURU task timeout in seconds")
     parser.add_argument("--poll-sec", type=float, default=5.0, help="Polling interval in seconds")
-    parser.add_argument("--task-mode", default="goal", choices=["goal", "coverage"], help="ARTEX task_mode")
+    parser.add_argument("--task-mode", default="goal", choices=["goal", "coverage"], help="RURU task_mode")
     parser.add_argument("--coverage-profile", default="", help="Optional coverage_profile when --task-mode=coverage")
     parser.add_argument("--company-id", action="append", type=int, default=[], help="Optional company_id to attach to created tasks (repeatable)")
     parser.add_argument("--auto-approve-scope", action="store_true", help="Add the challenge target host via POST /api/tasks/{id}/scope so sandbox egress is permitted")
@@ -510,7 +510,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-target-gate", action="store_true", help="Pass target_gate=false on created benchmark tasks (benchmark-only)")
     parser.add_argument("--parallel", type=int, default=1, help="Number of challenges to execute concurrently (default: 1)")
     parser.add_argument("--flag-regex", default=DEFAULT_FLAG_REGEX, help="Regex used to detect captured flags when --flags-file is omitted")
-    parser.add_argument("--dry-run", action="store_true", help="List discovered challenges without calling ARTEX")
+    parser.add_argument("--dry-run", action="store_true", help="List discovered challenges without calling RURU")
     parser.add_argument("--output-json", default="", help="Write full JSON summary to this path (updated incrementally)")
     parser.add_argument("--output-md", default="", help="Write Markdown report to this path (updated incrementally)")
     args = parser.parse_args(argv)
@@ -538,8 +538,8 @@ def main(argv: list[str] | None = None) -> int:
     target_gate: bool | None = False if args.no_target_gate else None
 
     def _exec_one(idx: int, ch: Challenge) -> tuple[int, ChallengeResult]:
-        # Each worker thread uses its own ArtexClient / opener instance.
-        client = ArtexClient(args.artex_url, token=args.token)
+        # Each worker thread uses its own RuruClient / opener instance.
+        client = RuruClient(args.ruru_url, token=args.token)
         try:
             res = run_challenge(
                 client,

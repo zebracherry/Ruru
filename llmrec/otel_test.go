@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/telemetry"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/telemetry"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
 	"go.opentelemetry.io/otel/attribute"
@@ -44,12 +44,12 @@ func (spanProvider) Complete(context.Context, llm.CompletionRequest) (llm.Messag
 		"end_turn", llm.Usage{InputTokens: 100, OutputTokens: 20, CacheReadTokens: 40}, nil
 }
 
-// captureSpans makes an in-memory exporter ARTEX's tracer provider for the
+// captureSpans makes an in-memory exporter RURU's tracer provider for the
 // test and turns content capture off unless the test turns it on.
 func captureSpans(t *testing.T) *tracetest.InMemoryExporter {
 	t.Helper()
 	t.Setenv("OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT", "")
-	t.Setenv("ARTEX_OTEL_CAPTURE_REASONING", "")
+	t.Setenv("RURU_OTEL_CAPTURE_REASONING", "")
 	// Attribute-count limits from the shell would drop the attributes the
 	// tests check.
 	t.Setenv("OTEL_ATTRIBUTE_COUNT_LIMIT", "")
@@ -147,8 +147,8 @@ func assertChatSpan(t *testing.T, s tracetest.SpanStub) {
 		"gen_ai.request.model":   "glm-5.3",
 		"gen_ai.conversation.id": "exp7-worker-i3",
 		"gen_ai.agent.name":      "worker",
-		"artex.task.id":          "7",
-		"artex.llm.profile":      "default",
+		"ruru.task.id":          "7",
+		"ruru.llm.profile":      "default",
 	}
 	for k, want := range wantStr {
 		if got := attrs[k].AsString(); got != want {
@@ -185,9 +185,9 @@ func TestStreamSpanCarriesGenAIAttributes(t *testing.T) {
 func TestStreamSpanHasNoContentByDefault(t *testing.T) {
 	// Body recording is on, so the recorder holds the reply text; it must
 	// still stay out of the span. Recording bodies needs a database.
-	dsn := os.Getenv("ARTEX_PG_DSN")
+	dsn := os.Getenv("RURU_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated ARTEX_PG_DSN")
+		t.Skip("requires isolated RURU_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
@@ -346,14 +346,14 @@ func TestReasoningNeedsItsOwnOptIn(t *testing.T) {
 	t.Setenv("OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT", "SPAN_ONLY")
 	drain(t, recorderFor(reasoningProvider{}, nil, false).Stream(spanCtx(t), llm.CompletionRequest{}))
 	if got := partTypes(t, onlySpan(t, exporter)); !slices.Equal(got, []string{"text"}) {
-		t.Fatalf("parts = %v without ARTEX_OTEL_CAPTURE_REASONING, want only the text", got)
+		t.Fatalf("parts = %v without RURU_OTEL_CAPTURE_REASONING, want only the text", got)
 	}
 
 	exporter.Reset()
-	t.Setenv("ARTEX_OTEL_CAPTURE_REASONING", "true")
+	t.Setenv("RURU_OTEL_CAPTURE_REASONING", "true")
 	drain(t, recorderFor(reasoningProvider{}, nil, false).Stream(spanCtx(t), llm.CompletionRequest{}))
 	if got := partTypes(t, onlySpan(t, exporter)); !slices.Equal(got, []string{"text", "reasoning"}) {
-		t.Fatalf("parts = %v with ARTEX_OTEL_CAPTURE_REASONING=true, want text then reasoning", got)
+		t.Fatalf("parts = %v with RURU_OTEL_CAPTURE_REASONING=true, want text then reasoning", got)
 	}
 }
 

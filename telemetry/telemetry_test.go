@@ -20,7 +20,7 @@ import (
 )
 
 // clearOTelEnv unsets every variable Init reads, so a test starts from "not
-// configured" whatever the developer's shell exports, and turns ARTEX's spans
+// configured" whatever the developer's shell exports, and turns RURU's spans
 // off afterwards so tests do not leak an SDK provider into each other.
 func clearOTelEnv(t *testing.T) {
 	t.Helper()
@@ -28,7 +28,7 @@ func clearOTelEnv(t *testing.T) {
 		"OTEL_EXPORTER_OTLP_ENDPOINT", "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
 		"OTEL_SDK_DISABLED", "OTEL_SERVICE_NAME", "OTEL_RESOURCE_ATTRIBUTES",
 		"OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT", "OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT",
-		"OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT", "ARTEX_OTEL_CAPTURE_REASONING",
+		"OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT", "RURU_OTEL_CAPTURE_REASONING",
 		"OTEL_TRACES_SAMPLER", "OTEL_TRACES_SAMPLER_ARG",
 		"OTEL_EXPORTER_OTLP_COMPRESSION", "OTEL_EXPORTER_OTLP_TRACES_COMPRESSION",
 		"OTEL_ATTRIBUTE_COUNT_LIMIT", "OTEL_SPAN_ATTRIBUTE_COUNT_LIMIT",
@@ -132,8 +132,8 @@ func TestInitEnabledExportsToEndpoint(t *testing.T) {
 	for _, kv := range sink.requests[0].GetResourceSpans()[0].GetResource().GetAttributes() {
 		res[kv.GetKey()] = kv.GetValue().GetStringValue()
 	}
-	if res["service.name"] != "artex" {
-		t.Fatalf("service.name = %q, want artex", res["service.name"])
+	if res["service.name"] != "ruru" {
+		t.Fatalf("service.name = %q, want ruru", res["service.name"])
 	}
 	if res["service.version"] != "v1.2.3" {
 		t.Fatalf("service.version = %q, want v1.2.3", res["service.version"])
@@ -237,7 +237,7 @@ func TestValidLengthLimitIsHonoured(t *testing.T) {
 }
 
 // A provider that something else in the process installed as the OTel global
-// must not turn ARTEX's spans on.
+// must not turn RURU's spans on.
 func TestTracerIgnoresGlobalProviderWhenDisabled(t *testing.T) {
 	clearOTelEnv(t)
 	exporter := tracetest.NewInMemoryExporter()

@@ -34,12 +34,12 @@ run_case() (
   printf 'fixture\n' > "$fixture/wordlists/fixture.txt"
   cd "$fixture"
   export PATH="$tmp/bin:$PATH"
-  export ARTEX_SKIP_FRONTEND=1 ARTEX_PACKAGE=1 ARTEX_COMPRESS=off
-  export ARTEX_BUILD_VERSION=fixture ARTEX_REVISION=fixture
-  export ARTEX_TARGET_OS="$goos" ARTEX_TARGET_ARCH=amd64
-  export ARTEX_OUTPUT_DIR="$fixture/dist" ARTEX_PACKAGE_DIR="$fixture/packages"
-  unset ARTEX_TARGETS ARTEX_OUTPUT ARTEX_RELEASE
-  if [ -n "$custom_name" ]; then export ARTEX_OUTPUT="$fixture/custom output/$custom_name"; fi
+  export RURU_SKIP_FRONTEND=1 RURU_PACKAGE=1 RURU_COMPRESS=off
+  export RURU_BUILD_VERSION=fixture RURU_REVISION=fixture
+  export RURU_TARGET_OS="$goos" RURU_TARGET_ARCH=amd64
+  export RURU_OUTPUT_DIR="$fixture/dist" RURU_PACKAGE_DIR="$fixture/packages"
+  unset RURU_TARGETS RURU_OUTPUT RURU_RELEASE
+  if [ -n "$custom_name" ]; then export RURU_OUTPUT="$fixture/custom output/$custom_name"; fi
   bash build.sh > build.log 2>&1 || { cat build.log >&2; return 1; }
 
   # The launcher, rather than the caller's output path, defines the package's
@@ -51,8 +51,8 @@ import zipfile
 
 fixture = pathlib.Path(sys.argv[1])
 goos = sys.argv[2]
-name = f"artex-fixture-{goos}-amd64"
-binary = "artex.exe" if goos == "windows" else "artex"
+name = f"ruru-fixture-{goos}-amd64"
+binary = "ruru.exe" if goos == "windows" else "ruru"
 launcher = "start.bat" if goos == "windows" else "start.sh"
 with zipfile.ZipFile(fixture / "packages" / f"{name}.zip") as archive:
     assert f"{name}/{binary}" in archive.namelist(), f"missing launcher executable: {binary}"
@@ -65,9 +65,9 @@ with zipfile.ZipFile(fixture / "packages" / f"{name}.zip") as archive:
             (fixture / "unpacked" / entry.filename).chmod(mode)
 PY
   if [ "$goos" != windows ]; then
-    sh "$fixture/unpacked/artex-fixture-$goos-amd64/start.sh" > launcher.log 2>&1 \
+    sh "$fixture/unpacked/ruru-fixture-$goos-amd64/start.sh" > launcher.log 2>&1 \
       || { cat launcher.log >&2; return 1; }
-    grep -Fq '[artex] exited normally' launcher.log
+    grep -Fq '[ruru] exited normally' launcher.log
   fi
   echo "ok: $label"
 )

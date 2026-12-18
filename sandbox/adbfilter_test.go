@@ -331,7 +331,7 @@ func TestADBFilterDeniesForwardAndHostWithoutSerial(t *testing.T) {
 	if st := readStatus(t, br2); st != "FAIL" {
 		t.Fatalf("missing serial status = %q", st)
 	}
-	if msg := readFail(t, br2); !strings.Contains(msg, "ARTEX_ADB_SERIAL") {
+	if msg := readFail(t, br2); !strings.Contains(msg, "RURU_ADB_SERIAL") {
 		t.Fatalf("missing serial message = %q", msg)
 	}
 }

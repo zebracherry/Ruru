@@ -8,12 +8,12 @@ import (
 
 func setPollDefaults(t *testing.T) {
 	t.Helper()
-	t.Setenv("ARTEX_ANTIPOLL_REPEAT", "")
-	t.Setenv("ARTEX_ANTIPOLL_EXTRA_RESPONSE_HASH", "")
-	t.Setenv("ARTEX_ANTIPOLL_EXTRA_TOOLS", "")
-	t.Setenv("ARTEX_ANTIPOLL_READ_TOOLS", "")
-	t.Setenv("ARTEX_ANTIPOLL_WAIT_TOOLS", "")
-	t.Setenv("ARTEX_ANTIPOLL_MUTATE_TOOLS", "")
+	t.Setenv("RURU_ANTIPOLL_REPEAT", "")
+	t.Setenv("RURU_ANTIPOLL_EXTRA_RESPONSE_HASH", "")
+	t.Setenv("RURU_ANTIPOLL_EXTRA_TOOLS", "")
+	t.Setenv("RURU_ANTIPOLL_READ_TOOLS", "")
+	t.Setenv("RURU_ANTIPOLL_WAIT_TOOLS", "")
+	t.Setenv("RURU_ANTIPOLL_MUTATE_TOOLS", "")
 }
 
 func TestPollLoopDetector(t *testing.T) {
@@ -220,7 +220,7 @@ func TestPollLoopExtraToolReads(t *testing.T) {
 	})
 
 	t.Run("server_name_does_not_make_a_read_a_write_or_wait", func(t *testing.T) {
-		t.Setenv("ARTEX_ANTIPOLL_REPEAT", "2")
+		t.Setenv("RURU_ANTIPOLL_REPEAT", "2")
 		for _, name := range []string{"mcp__click__status", "MCP__sleep__status"} {
 			runPoll(t, []pollStep{
 				{id: "1", tool: "mcp__other__status", input: `{}`, output: "ok"},
@@ -331,7 +331,7 @@ func TestPollLoopExtraConfig(t *testing.T) {
 	status := extraCall("mcp__scan__status", map[string]string{"job": "1"})
 
 	t.Run("require_response_hash_forces_a_body_match", func(t *testing.T) {
-		t.Setenv("ARTEX_ANTIPOLL_EXTRA_RESPONSE_HASH", "1")
+		t.Setenv("RURU_ANTIPOLL_EXTRA_RESPONSE_HASH", "1")
 		runPoll(t, []pollStep{
 			{id: "1", tool: "ExecuteExtraTool", input: nav, output: "t=1"},
 			{id: "s1", tool: "Bash", input: `{"command":"sleep 5"}`, output: ""},
@@ -342,7 +342,7 @@ func TestPollLoopExtraConfig(t *testing.T) {
 	})
 
 	t.Run("ignore_response_hash_counts_any_extra_read", func(t *testing.T) {
-		t.Setenv("ARTEX_ANTIPOLL_EXTRA_RESPONSE_HASH", "off")
+		t.Setenv("RURU_ANTIPOLL_EXTRA_RESPONSE_HASH", "off")
 		runPoll(t, []pollStep{
 			{id: "1", tool: "ExecuteExtraTool", input: status, output: "queued"},
 			{id: "s1", tool: "Bash", input: `{"command":"sleep 5"}`, output: ""},
@@ -354,8 +354,8 @@ func TestPollLoopExtraConfig(t *testing.T) {
 
 	t.Run("configured_reads_and_waits_share_a_streak", func(t *testing.T) {
 		// Without the overrides, check_status looks like a write and wait like a read.
-		t.Setenv("ARTEX_ANTIPOLL_READ_TOOLS", "mcp__foo__get_status, mcp__foo__check_status")
-		t.Setenv("ARTEX_ANTIPOLL_WAIT_TOOLS", "mcp__foo__wait")
+		t.Setenv("RURU_ANTIPOLL_READ_TOOLS", "mcp__foo__get_status, mcp__foo__check_status")
+		t.Setenv("RURU_ANTIPOLL_WAIT_TOOLS", "mcp__foo__wait")
 		runPoll(t, []pollStep{
 			{id: "0", tool: "mcp__foo__check_status", input: `{}`, output: "queued"},
 			{id: "w0", tool: "Sleep"},
@@ -369,16 +369,16 @@ func TestPollLoopExtraConfig(t *testing.T) {
 
 	t.Run("configured_mutation_breaks_the_streak", func(t *testing.T) {
 		const name = "mcp__foo__custom_action"
-		t.Setenv("ARTEX_ANTIPOLL_MUTATE_TOOLS", name)
+		t.Setenv("RURU_ANTIPOLL_MUTATE_TOOLS", name)
 		if !classifyPollCall(name, `{}`).reset || !classifyPollCall("ExecuteExtraTool", extraCall(name, nil)).reset {
 			t.Fatal("a configured write must reset both directly and through the wrapper")
 		}
 	})
 
 	t.Run("overrides_use_full_names_and_mutate_then_wait_then_read", func(t *testing.T) {
-		t.Setenv("ARTEX_ANTIPOLL_READ_TOOLS", "custom_read,mcp__foo__wait,mcp__foo__sleep,record_fact")
-		t.Setenv("ARTEX_ANTIPOLL_WAIT_TOOLS", "mcp__foo__wait,mcp__foo__sleep,WebFetch,knowledge_lookup")
-		t.Setenv("ARTEX_ANTIPOLL_MUTATE_TOOLS", "mcp__foo__sleep")
+		t.Setenv("RURU_ANTIPOLL_READ_TOOLS", "custom_read,mcp__foo__wait,mcp__foo__sleep,record_fact")
+		t.Setenv("RURU_ANTIPOLL_WAIT_TOOLS", "mcp__foo__wait,mcp__foo__sleep,WebFetch,knowledge_lookup")
+		t.Setenv("RURU_ANTIPOLL_MUTATE_TOOLS", "mcp__foo__sleep")
 		for _, name := range []string{"mcp__bar__wait", "mcp__foo__wait_more", "custom_read"} {
 			if c := classifyPollCall(name, `{}`); c.sig == "" || !c.requireHash {
 				t.Errorf("%s = %#v, want a read with response matching", name, c)
@@ -398,7 +398,7 @@ func TestPollLoopExtraConfig(t *testing.T) {
 	})
 
 	t.Run("configured_prefix_covers_a_direct_tool", func(t *testing.T) {
-		t.Setenv("ARTEX_ANTIPOLL_EXTRA_TOOLS", "browser_*,playwright_navigate")
+		t.Setenv("RURU_ANTIPOLL_EXTRA_TOOLS", "browser_*,playwright_navigate")
 		in := `{"url":"https://app.example/sign-in"}`
 		for _, tool := range []string{"browser_navigate", "playwright_navigate"} {
 			runPoll(t, []pollStep{
@@ -411,12 +411,12 @@ func TestPollLoopExtraConfig(t *testing.T) {
 		}
 		// An exact name that is not a prefix does not cover a longer tool.
 		if !classifyPollCall("playwright_navigate_back", in).reset {
-			t.Fatal("exact ARTEX_ANTIPOLL_EXTRA_TOOLS entry must not prefix-match")
+			t.Fatal("exact RURU_ANTIPOLL_EXTRA_TOOLS entry must not prefix-match")
 		}
 	})
 
 	t.Run("repeat_threshold", func(t *testing.T) {
-		t.Setenv("ARTEX_ANTIPOLL_REPEAT", "2")
+		t.Setenv("RURU_ANTIPOLL_REPEAT", "2")
 		runPoll(t, []pollStep{
 			{id: "1", tool: "ExecuteExtraTool", input: nav, output: "a"},
 			{id: "s1", tool: "Bash", input: `{"command":"sleep 5"}`, output: ""},
@@ -425,7 +425,7 @@ func TestPollLoopExtraConfig(t *testing.T) {
 	})
 
 	t.Run("invalid_repeat_keeps_the_default", func(t *testing.T) {
-		t.Setenv("ARTEX_ANTIPOLL_REPEAT", "1")
+		t.Setenv("RURU_ANTIPOLL_REPEAT", "1")
 		runPoll(t, []pollStep{
 			{id: "1", tool: "ExecuteExtraTool", input: nav, output: "a"},
 			{id: "s1", tool: "Bash", input: `{"command":"sleep 5"}`, output: ""},
@@ -433,7 +433,7 @@ func TestPollLoopExtraConfig(t *testing.T) {
 			{id: "s2", tool: "Bash", input: `{"command":"sleep 5"}`, output: ""},
 			{id: "3", tool: "ExecuteExtraTool", input: nav, output: "a", want: true},
 		})
-		t.Setenv("ARTEX_ANTIPOLL_REPEAT", "nope")
+		t.Setenv("RURU_ANTIPOLL_REPEAT", "nope")
 		if pollLoopRepeatThreshold() != pollLoopDefaultRepeat {
 			t.Fatalf("threshold = %d, want %d", pollLoopRepeatThreshold(), pollLoopDefaultRepeat)
 		}

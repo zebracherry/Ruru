@@ -35,7 +35,7 @@ type dnslogFixture struct {
 }
 
 func dnslogTestProvider(t *testing.T) (*dnslogFixture, dnslogConfigValue) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "1")
 	t.Helper()
 	f := &dnslogFixture{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -128,7 +128,7 @@ func dnslogTestProvider(t *testing.T) (*dnslogFixture, dnslogConfigValue) {
 }
 
 func TestDNSLogProtocolRegisterPollClosePrivateProvider(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "1")
 	f, cfg := dnslogTestProvider(t)
 	var service dnslogService
 	x, err := service.Create(context.Background(), "task:1", cfg)
@@ -165,7 +165,7 @@ func TestDNSLogProtocolRegisterPollClosePrivateProvider(t *testing.T) {
 }
 
 func TestDNSLogProtocolConfigValidation(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "1")
 	for _, server := range []string{"", "file:///etc/passwd", "https://user:secret@dns.example", "https://dns.example?secret=x", "https://dns.example?", "https://dns.example#", "https://dns.example#x", "https://one.example,two.example"} {
 		c := dnslogConfigValue{Enabled: true, Server: server}
 		if c.Validate() == nil {
@@ -192,7 +192,7 @@ func TestDNSLogProtocolConfigValidation(t *testing.T) {
 }
 
 func TestDNSLogProtocolIsolationAndConfigurationChangesDoNotSend(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "1")
 	f, cfg := dnslogTestProvider(t)
 	var service dnslogService
 	ctx := context.Background()
@@ -235,7 +235,7 @@ func TestDNSLogProtocolIsolationAndConfigurationChangesDoNotSend(t *testing.T) {
 }
 
 func TestDNSLogProtocolErrorsNeverFallbackOrExposeCredentials(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "1")
 	for _, status := range []int{302, 401, 500} {
 		t.Run(fmt.Sprint(status), func(t *testing.T) {
 			f, cfg := dnslogTestProvider(t)
@@ -268,7 +268,7 @@ func TestDNSLogProtocolErrorsNeverFallbackOrExposeCredentials(t *testing.T) {
 }
 
 func TestDNSLogProtocolCancellationTLSAndBoundedAllocations(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "1")
 	f, cfg := dnslogTestProvider(t)
 	var service dnslogService
 	ctx, cancel := context.WithCancel(context.Background())
@@ -296,7 +296,7 @@ func TestDNSLogProtocolCancellationTLSAndBoundedAllocations(t *testing.T) {
 }
 
 func TestDNSLogProtocolParallelAllocations(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "1")
 	// Separate providers let each independent dnslogFixture assert its registration.
 	var service dnslogService
 	var wg sync.WaitGroup
@@ -317,7 +317,7 @@ func TestDNSLogProtocolParallelAllocations(t *testing.T) {
 }
 
 func TestDNSLogProtocolMalformedPollResponses(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "1")
 	f, cfg := dnslogTestProvider(t)
 	var service dnslogService
 	x, err := service.Create(context.Background(), "task:1", cfg)
@@ -341,7 +341,7 @@ func TestDNSLogProtocolMalformedPollResponses(t *testing.T) {
 
 func TestDNSLogDialGuardMatrixAndRebinding(t *testing.T) {
 	for _, local := range []string{"", "1"} {
-		t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", local)
+		t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", local)
 		for _, ip := range []string{"169.254.169.254", "169.254.1.1", "100.100.100.200", "168.63.129.16", "fd00:ec2::254", "fd20:ce::254", "64:ff9b::a9fe:a9fe", "64:ff9b::808:808", "64:ff9b:1::1", "0.0.0.0", "::", "224.0.0.1", "ff02::1", "fe80::1", "::ffff:169.254.169.254", "::1%lo"} {
 			if dnslogDialControl("tcp", net.JoinHostPort(ip, "80"), nil) == nil {
 				t.Errorf("allowed %s (local=%s)", ip, local)
@@ -353,7 +353,7 @@ func TestDNSLogDialGuardMatrixAndRebinding(t *testing.T) {
 			}
 		}
 	}
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "")
+	t.Setenv("RURU_DNSLOG_ALLOW_LOCAL", "")
 	for _, ip := range []string{"10.2.3.4", "192.168.1.2", "fd00::1", "8.8.8.8"} {
 		if err := dnslogDialControl("tcp", net.JoinHostPort(ip, "80"), nil); err != nil {
 			t.Errorf("private/public service %s blocked", ip)

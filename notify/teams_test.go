@@ -256,7 +256,7 @@ func TestTeamsKeepsUntrustedTextPlain(t *testing.T) {
 	name := "[click](https://evil.example) **bold** <at>Admin</at>"
 	summary := "_x_ [y](https://evil.example/z)"
 	m := Message{Items: []Item{{Severity: "high", Name: name, Summary: summary,
-		DetailURL: "https://artex.local/function/findings/detail?id=1"}}}
+		DetailURL: "https://ruru.local/function/findings/detail?id=1"}}}
 	card, _, _ := teamsRoundTrip(t, m)
 	teamsWalk(card, func(o map[string]any) {
 		switch o["type"] {
@@ -325,7 +325,7 @@ func TestTeamsDigestPacksWithinLimit(t *testing.T) {
 		t.Fatalf("card shows %d entries, kept says %d", len(runs)-1, kept)
 	}
 	acts := teamsActions(card)
-	if len(acts) != 1 || acts[0]["title"] != "View all on the platform" || acts[0]["url"] != "https://artex.local/function/findings" {
+	if len(acts) != 1 || acts[0]["title"] != "View all on the platform" || acts[0]["url"] != "https://ruru.local/function/findings" {
 		t.Fatalf("digest footer button missing, got %v", acts)
 	}
 	if _, kept, _ := teamsRoundTrip(t, batchMsg(3)); kept != 3 {

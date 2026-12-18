@@ -16,11 +16,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sandbox"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/intercept"
+	"github.com/zebracherry/ruru/sandbox"
+	"github.com/zebracherry/ruru/traffic"
 )
 
 var (
@@ -32,7 +32,7 @@ var (
 )
 
 func allowFingerprintExtraProbes(goal, desc string) bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("ARTEX_FINGERPRINT_PROBES"))) {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("RURU_FINGERPRINT_PROBES"))) {
 	case "1", "true", "on", "yes":
 		return true
 	case "0", "false", "off", "no":

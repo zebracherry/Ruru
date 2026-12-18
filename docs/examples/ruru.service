@@ -1,0 +1,25 @@
+[Unit]
+Description=RURU application
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=ruru
+Group=ruru
+WorkingDirectory=/opt/ruru
+Environment=RURU_JWT_KEY_DIR=/opt/ruru/keys
+ExecStart=/opt/ruru/ruru -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+KillMode=control-group
+UMask=0002
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ruru
+
+[Install]
+WantedBy=multi-user.target

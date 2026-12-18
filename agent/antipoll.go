@@ -17,12 +17,12 @@ var ErrPollLoopDetected = errors.New("polling loop detected: repeated identical 
 
 // pollLoopDefaultRepeat is the number of identical read-only polls, with a
 // sleep between them, that pauses the run. Bash and WebFetch have always used
-// 3. ARTEX_ANTIPOLL_REPEAT overrides it for every poll (2–100); an unset or
-// invalid value keeps 3. The failure loop has its own knob, ARTEX_FAILLOOP_REPEAT.
+// 3. RURU_ANTIPOLL_REPEAT overrides it for every poll (2–100); an unset or
+// invalid value keeps 3. The failure loop has its own knob, RURU_FAILLOOP_REPEAT.
 const pollLoopDefaultRepeat = 3
 
 func pollLoopRepeatThreshold() int {
-	return envIntInRange("ARTEX_ANTIPOLL_REPEAT", pollLoopDefaultRepeat, 2, 100)
+	return envIntInRange("RURU_ANTIPOLL_REPEAT", pollLoopDefaultRepeat, 2, 100)
 }
 
 // envIntInRange reads key as a base-10 integer inside [min, max]. Empty,
@@ -247,11 +247,11 @@ func classifyExtraPoll(name, paramsJSON string, autoClassify bool) pollCall {
 	}
 	// Exact full names override heuristics. A conflicting write must break the streak.
 	switch {
-	case pollToolListed("ARTEX_ANTIPOLL_MUTATE_TOOLS", name):
+	case pollToolListed("RURU_ANTIPOLL_MUTATE_TOOLS", name):
 		return pollCall{reset: true}
-	case pollToolListed("ARTEX_ANTIPOLL_WAIT_TOOLS", name):
+	case pollToolListed("RURU_ANTIPOLL_WAIT_TOOLS", name):
 		return pollCall{sleep: true}
-	case pollToolListed("ARTEX_ANTIPOLL_READ_TOOLS", name):
+	case pollToolListed("RURU_ANTIPOLL_READ_TOOLS", name):
 		// Use the normal read signature below, regardless of name or input hints.
 	case !autoClassify:
 		return pollCall{reset: true}
@@ -268,7 +268,7 @@ func classifyExtraPoll(name, paramsJSON string, autoClassify bool) pollCall {
 
 // A changed response can indicate progress, even for browser reads.
 func pollExtraRequireResponseHash() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("ARTEX_ANTIPOLL_EXTRA_RESPONSE_HASH"))) {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("RURU_ANTIPOLL_EXTRA_RESPONSE_HASH"))) {
 	case "0", "false", "off", "no":
 		return false
 	default:
@@ -278,7 +278,7 @@ func pollExtraRequireResponseHash() bool {
 
 // extraToolParticipates selects direct calls for automatic classification
 // and name normalization in the failure guard. The mcp__ prefix
-// is matched case-insensitively. ARTEX_ANTIPOLL_EXTRA_TOOLS is a comma-separated
+// is matched case-insensitively. RURU_ANTIPOLL_EXTRA_TOOLS is a comma-separated
 // list of exact names or prefixes (a trailing *): browser_* covers
 // browser_navigate. Unset means only ExecuteExtraTool inners and mcp__* names.
 func extraToolParticipates(name string) bool {
@@ -286,7 +286,7 @@ func extraToolParticipates(name string) bool {
 	if strings.HasPrefix(strings.ToLower(name), "mcp__") {
 		return true
 	}
-	for _, p := range strings.Split(os.Getenv("ARTEX_ANTIPOLL_EXTRA_TOOLS"), ",") {
+	for _, p := range strings.Split(os.Getenv("RURU_ANTIPOLL_EXTRA_TOOLS"), ",") {
 		p = strings.TrimSpace(p)
 		if p == "" {
 			continue

@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/zebracherry/ruru/egress"
+	"github.com/zebracherry/ruru/traffic"
 )
 
 // --- proxy pool health check (#545, part 3) ---
@@ -245,7 +245,7 @@ func probeThrough(ctx context.Context, proxy, echo *url.URL) (ip, note string, e
 		return "", "", checkFail(msgProxyCheckThrough)
 	}
 	req.Close = true
-	req.Header.Set("User-Agent", "artex-proxy-check")
+	req.Header.Set("User-Agent", "ruru-proxy-check")
 
 	var w io.Writer = conn
 	switch {
@@ -358,7 +358,7 @@ func setProxyAuth(h http.Header, user *url.Userinfo) {
 // reports the status code only.
 func httpConnect(conn net.Conn, br *bufio.Reader, target string, user *url.Userinfo) error {
 	req := &http.Request{Method: http.MethodConnect, URL: &url.URL{Opaque: target}, Host: target, Header: http.Header{}}
-	req.Header.Set("User-Agent", "artex-proxy-check")
+	req.Header.Set("User-Agent", "ruru-proxy-check")
 	setProxyAuth(req.Header, user)
 	if err := req.Write(conn); err != nil {
 		return checkFail(msgProxyCheckThrough)

@@ -1,5 +1,5 @@
 """Chromium checks against an isolated non-mock static build; all APIs are fixtures.
-ARTEX_TEST_URL=http://127.0.0.1:18956 python3 scripts/dreamer-facts-browser.py
+RURU_TEST_URL=http://127.0.0.1:18956 python3 scripts/dreamer-facts-browser.py
 """
 import json
 import os
@@ -13,7 +13,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(channel='chromium', headless=True, args=['--no-sandbox'])
     for width in [375, 1440]:
         context = browser.new_context(viewport={'width': width, 'height': 900})
-        context.add_init_script("localStorage.setItem('artex_token','x.eyJzdWIiOiJmaXh0dXJlIn0.x');localStorage.setItem('artex.locale','en')")
+        context.add_init_script("localStorage.setItem('ruru_token','x.eyJzdWIiOiJmaXh0dXJlIn0.x');localStorage.setItem('ruru.locale','en')")
         fail = {'load': True, 'hold': False}
         pending = []
         writes = []
@@ -55,7 +55,7 @@ with sync_playwright() as p:
         page = context.new_page()
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.goto(os.environ.get('ARTEX_TEST_URL', 'http://127.0.0.1:18956') + '/function/tasks/detail/?id=1&tab=broadcast', wait_until='domcontentloaded')
+        page.goto(os.environ.get('RURU_TEST_URL', 'http://127.0.0.1:18956') + '/function/tasks/detail/?id=1&tab=broadcast', wait_until='domcontentloaded')
         panel = page.get_by_test_id('dreamer-facts')
         expect(panel.get_by_text(re.compile(r'automatically adds .*existing candidates and task records in place'))).to_be_visible()
         expect(page.get_by_text('Unverified', exact=True).first).to_be_visible()
@@ -103,5 +103,5 @@ with sync_playwright() as p:
         results.append({'width': width, 'passed': True, 'checks': 'load retry, source identity/quote, escaped content, pause/resume preserves evidence on error, paging, task switch, no writes, layout'})
         context.close()
     browser.close()
-Path(os.environ.get('ARTEX_TEST_RESULTS', 'dreamer-facts-browser-results.json')).write_text(json.dumps(results, indent=2))
+Path(os.environ.get('RURU_TEST_RESULTS', 'dreamer-facts-browser-results.json')).write_text(json.dumps(results, indent=2))
 print(json.dumps(results))

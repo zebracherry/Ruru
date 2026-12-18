@@ -25,13 +25,13 @@ import (
 // gate is therefore default-deny:
 //
 //   - the host path must sit under one of the roots named in
-//     ARTEX_WORKER_EXTRA_BIND_ROOTS (empty => every extra bind is refused);
+//     RURU_WORKER_EXTRA_BIND_ROOTS (empty => every extra bind is refused);
 //   - each such root must also be identity bind-mounted read-only into the runner
 //     (ROOT:ROOT:ro) so the runner can resolve the real source and prove it stays
 //     inside the root; a source the runner cannot see is refused (no fallback);
 //   - the resolved source may not be a socket/device/named pipe (and, when it is a
 //     directory, best effort, may not contain one at any depth), and may not land
-//     in the Docker socket, the device and kernel trees, /etc, /root or ARTEX's own
+//     in the Docker socket, the device and kernel trees, /etc, /root or RURU's own
 //     data, keys, tasks and audit directories (nor an ancestor of any of these);
 //   - the container target must sit strictly under WorkerExtraBindRoot (/mnt/extra),
 //     a dedicated, root-owned prefix on the worker's read-only rootfs outside
@@ -54,13 +54,13 @@ import (
 // so an operator mistake is loud and the rest of the list is kept. Only the Docker
 // backend honours these vars; the Kubernetes backend ignores them.
 const (
-	EnvWorkerExtraBinds     = "ARTEX_WORKER_EXTRA_BINDS"
-	EnvWorkerExtraBindRoots = "ARTEX_WORKER_EXTRA_BIND_ROOTS"
+	EnvWorkerExtraBinds     = "RURU_WORKER_EXTRA_BINDS"
+	EnvWorkerExtraBindRoots = "RURU_WORKER_EXTRA_BIND_ROOTS"
 )
 
 // staticRefusedHostRoots are host subtrees a resolved extra-bind source may never
 // land in: the Docker socket (host root through the daemon), device nodes, kernel
-// pseudo-filesystems, and the classic credential trees. ARTEX's own runtime
+// pseudo-filesystems, and the classic credential trees. RURU's own runtime
 // directories (tasks, audit, data, keys) are added on top at policy-build time, as
 // their host paths are only known at runtime. A path overlaps a refused root when
 // it equals it, sits under it, or is one of its parents (mounting /var would expose

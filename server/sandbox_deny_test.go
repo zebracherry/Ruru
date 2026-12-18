@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
 )
 
 func runInfoHasDeny(info agent.SandboxRunInfo, kind, pattern string) bool {
@@ -24,9 +24,9 @@ func runInfoHasDeny(info agent.SandboxRunInfo, kind, pattern string) bool {
 // egress policy must receive the same block rules the target gate applies,
 // global and task level, or a deny rule stays bypassable by worker Bash.
 func TestTaskSandboxRunInfoCarriesBlockRules(t *testing.T) {
-	dsn := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("RURU_PG_DSN"))
 	if dsn == "" {
-		t.Skip("ARTEX_PG_DSN not set")
+		t.Skip("RURU_PG_DSN not set")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
@@ -103,9 +103,9 @@ func TestTaskSandboxRunInfoCarriesBlockRules(t *testing.T) {
 // a rule the policy cannot parse must stop the run, not be dropped while the
 // allowlists stay in force.
 func TestTaskSandboxRunInfoRejectsInvalidBlockRule(t *testing.T) {
-	dsn := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("RURU_PG_DSN"))
 	if dsn == "" {
-		t.Skip("ARTEX_PG_DSN not set")
+		t.Skip("RURU_PG_DSN not set")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

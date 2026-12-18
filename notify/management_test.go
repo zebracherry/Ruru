@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/internal/managementnet"
+	"github.com/zebracherry/ruru/internal/managementnet"
 	"github.com/miekg/dns"
 )
 
 func TestManagementNetworkDefaultRefusal(t *testing.T) {
-	t.Setenv("ARTEX_NOTIFY_PRIVATE_ENDPOINTS", "")
-	t.Setenv("ARTEX_LLM_PRIVATE_ENDPOINTS", "100.64.0.42:443")
+	t.Setenv("RURU_NOTIFY_PRIVATE_ENDPOINTS", "")
+	t.Setenv("RURU_LLM_PRIVATE_ENDPOINTS", "100.64.0.42:443")
 	for _, local := range []string{"", "1"} {
 		t.Setenv(AllowLocalTargetsEnv, local)
 		for _, host := range []string{"100.64.0.42", "fd7a:115c:a1e0::42", "::ffff:100.64.0.42", "64:ff9b::6440:2a", "2002:6440:2a::1"} {
@@ -113,7 +113,7 @@ func TestManagementNetworkDNSNameExceptions(t *testing.T) {
 
 func TestManagementNetworkEndpointValidation(t *testing.T) {
 	t.Setenv(AllowLocalTargetsEnv, "")
-	t.Setenv("ARTEX_NOTIFY_PRIVATE_ENDPOINTS", "100.64.0.42:443,[fd7a:115c:a1e0::42]:8443,100.100.100.200:443,127.0.0.1:443,169.254.169.254:443")
+	t.Setenv("RURU_NOTIFY_PRIVATE_ENDPOINTS", "100.64.0.42:443,[fd7a:115c:a1e0::42]:8443,100.100.100.200:443,127.0.0.1:443,169.254.169.254:443")
 	for _, raw := range []string{"https://100.64.0.42/hook", "https://[::ffff:100.64.0.42]:443/hook", "https://[fd7a:115c:a1e0::42]:8443/hook"} {
 		if err := validateHTTPURL(raw); err != nil {
 			t.Errorf("explicit endpoint %s refused: %v", raw, err)
@@ -129,7 +129,7 @@ func TestManagementNetworkEndpointValidation(t *testing.T) {
 			t.Errorf("unrelated endpoint refused: %v", err)
 		}
 	}
-	t.Setenv("ARTEX_NOTIFY_PRIVATE_ENDPOINTS", "100.64.0.42:443")
+	t.Setenv("RURU_NOTIFY_PRIVATE_ENDPOINTS", "100.64.0.42:443")
 	if err := validateHTTPURL("https://100.64.0.43/hook?token=fixture-secret"); err == nil || strings.Contains(err.Error(), "fixture-secret") {
 		t.Fatalf("refusal should not expose credentials: %v", err)
 	}
@@ -212,9 +212,9 @@ func TestManagementNetworkZonedExceptions(t *testing.T) {
 //
 // Bring lo up and add the addresses above with `ip addr add` (use
 // `ip -6 addr add ... nodad` for IPv6), then run in that shell:
-// `ARTEX_MANAGEMENT_NET_TEST=1 ./notify.test -test.run '^TestManagementNetworkIsolatedDelivery$'`.
+// `RURU_MANAGEMENT_NET_TEST=1 ./notify.test -test.run '^TestManagementNetworkIsolatedDelivery$'`.
 func TestManagementNetworkIsolatedDelivery(t *testing.T) {
-	if os.Getenv("ARTEX_MANAGEMENT_NET_TEST") != "1" {
+	if os.Getenv("RURU_MANAGEMENT_NET_TEST") != "1" {
 		t.Skip("requires isolated Linux network fixtures")
 	}
 	if runtime.GOOS != "linux" {
@@ -495,7 +495,7 @@ func TestMetadataCannotBecomeAnIntegration(t *testing.T) {
 			t.Errorf("metadata refusal must not suggest an exception: %v", err)
 		}
 	}
-	if err := checkDeliveryDial("", "100.64.0.42:443"); err == nil || !strings.Contains(err.Error(), "ARTEX_NOTIFY_PRIVATE_ENDPOINTS") {
+	if err := checkDeliveryDial("", "100.64.0.42:443"); err == nil || !strings.Contains(err.Error(), "RURU_NOTIFY_PRIVATE_ENDPOINTS") {
 		t.Errorf("eligible relay refusal must explain the opt-in: %v", err)
 	}
 	for _, raw := range []string{"100.100.100.199", "100.100.100.201", "fd7a:115c:a1e0::42"} {

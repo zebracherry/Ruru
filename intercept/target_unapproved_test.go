@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/db"
 )
 
 func bashCall(cmd string) string {
@@ -174,7 +174,7 @@ func TestApprovingNameRequestPinsResolvedAddresses(t *testing.T) {
 	if res.total() != 0 {
 		t.Fatalf("%d lookups before the approval, want none", res.total())
 	}
-	if err := ic.Decide(id, true, "ARTEX", "198.51.100.9"); err != nil {
+	if err := ic.Decide(id, true, "RURU", "198.51.100.9"); err != nil {
 		t.Fatal(err)
 	}
 	if got := result(t, waiting); got.Code != "" {
@@ -234,17 +234,17 @@ func TestApprovingNameRequestPinsResolvedAddresses(t *testing.T) {
 	// approval is refused and the row stays open, so it can be approved again.
 	res.errs["flaky.example.com"] = errors.New("server misbehaving")
 	flaky := requestByName("flaky.example.com")
-	if err := ic.Decide(flaky, true, "ARTEX", "198.51.100.9"); !errors.Is(err, db.ErrTargetPinEmpty) || errors.Is(err, ErrAlreadyDecided) {
+	if err := ic.Decide(flaky, true, "RURU", "198.51.100.9"); !errors.Is(err, db.ErrTargetPinEmpty) || errors.Is(err, ErrAlreadyDecided) {
 		t.Fatalf("approving a name whose lookup failed: %v, want %v and the row left open", err, db.ErrTargetPinEmpty)
 	}
 	if s := statusOf(flaky); s != "pending" {
 		t.Fatalf("row after a failed lookup = %s, want pending", s)
 	}
 	// Once the row is closed, approving it again reports that, not a failed lookup.
-	if err := ic.Decide(flaky, false, "ARTEX", "198.51.100.9"); err != nil {
+	if err := ic.Decide(flaky, false, "RURU", "198.51.100.9"); err != nil {
 		t.Fatal(err)
 	}
-	if err := ic.Decide(flaky, true, "ARTEX", "198.51.100.9"); !errors.Is(err, ErrAlreadyDecided) || errors.Is(err, db.ErrTargetPinEmpty) {
+	if err := ic.Decide(flaky, true, "RURU", "198.51.100.9"); !errors.Is(err, ErrAlreadyDecided) || errors.Is(err, db.ErrTargetPinEmpty) {
 		t.Fatalf("approving a closed row: %v, want %v", err, ErrAlreadyDecided)
 	}
 
@@ -252,7 +252,7 @@ func TestApprovingNameRequestPinsResolvedAddresses(t *testing.T) {
 	// row is closed as denied by the system instead of held open (#1196).
 	res.errs["gone.example.com"] = &net.DNSError{Err: "no such host", Name: "gone.example.com", IsNotFound: true}
 	gone := requestByName("gone.example.com")
-	err = ic.Decide(gone, true, "ARTEX", "198.51.100.9")
+	err = ic.Decide(gone, true, "RURU", "198.51.100.9")
 	if !errors.Is(err, db.ErrTargetPinEmpty) || !errors.Is(err, ErrAlreadyDecided) || !strings.Contains(err.Error(), "no such host") {
 		t.Fatalf("approving a name that does not exist: %v, want %v with the lookup error", err, db.ErrTargetPinEmpty)
 	}
@@ -311,7 +311,7 @@ func TestApprovedNameResolvingToBlockedAddressIsNotPinned(t *testing.T) {
 			}
 			return false
 		})
-		err := ic.Decide(id, true, "ARTEX", "192.0.2.1")
+		err := ic.Decide(id, true, "RURU", "192.0.2.1")
 		return result(t, waiting), err
 	}
 	pinsOf := func(host string) []*db.TargetPin {

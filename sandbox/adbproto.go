@@ -85,16 +85,16 @@ func ValidADBSerial(serial string) bool {
 // EnvADBProxy is the SOCKS5 URL a task uses to reach its configured ADB
 // endpoint. It is separate from ALL_PROXY because MCP containers intentionally
 // do not export ALL_PROXY (Chromium reads it for every scheme).
-const EnvADBProxy = "ARTEX_ADB_PROXY"
+const EnvADBProxy = "RURU_ADB_PROXY"
 
 // EnvADBSerial pins the single ADB device serial exposed to a task. When ADB
 // endpoints are configured this value is required and is enforced by both the
 // egress proxy's ADB protocol filter and the in-container broker.
-const EnvADBSerial = "ARTEX_ADB_SERIAL"
+const EnvADBSerial = "RURU_ADB_SERIAL"
 
 // EnvADBEndpoint is the first configured ADB endpoint (ip:port) exported to
 // the worker and REA MCP containers for the task-scoped ADB broker.
-const EnvADBEndpoint = "ARTEX_ADB_ENDPOINT"
+const EnvADBEndpoint = "RURU_ADB_ENDPOINT"
 
 // ADBSOCKS5ProxyAddr parses a socks5:// or socks5h:// proxy URL into host:port
 // suitable for dialing. Only SOCKS5 proxies are accepted.

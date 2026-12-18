@@ -18,11 +18,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/jepa"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/guard"
+	"github.com/zebracherry/ruru/jepa"
+	"github.com/zebracherry/ruru/traffic"
 )
 
 const jepaTestToken = "world-model-test-token"
@@ -146,7 +146,7 @@ func TestJepaHoldMessage(t *testing.T) {
 		jepa.CodePredictedBlock: "the target to refuse this request",
 	} {
 		msg := jepaHoldMessage(jepa.Advice{Hold: true, Code: code, Score: jepa.Score{Uncertainty: 0.1, PBlock: 0.25, PNoop: 0.9}})
-		if !plain.MatchString(msg) || !strings.HasPrefix(msg, "[ARTEX platform advisory, not target defense] ") {
+		if !plain.MatchString(msg) || !strings.HasPrefix(msg, "[RURU platform advisory, not target defense] ") {
 			t.Fatalf("%s: %q", code, msg)
 		}
 		for _, want := range []string{expects, "code " + code, "p_noop 0.90", "p_block 0.25", "uncertainty 0.10", "The call was not sent", "send the same call again and it runs"} {
@@ -377,7 +377,7 @@ func TestJepaAdviceReadsWebFetchOnly(t *testing.T) {
 	m := &Manager{jepa: l}
 	g := guard.New()
 	block, msg, _ := g.Hooks().PreToolUse(m.withJepaAdvisor(ctx, "7"), "WebFetch", []byte(`{"url":"https://app.example.test/api/users/12"}`))
-	if !block || !strings.HasPrefix(msg, "[ARTEX platform advisory, not target defense] ") {
+	if !block || !strings.HasPrefix(msg, "[RURU platform advisory, not target defense] ") {
 		t.Fatalf("through the guard: block=%v msg=%q", block, msg)
 	}
 	if audit := g.Audit(); len(audit) != 1 || audit[0].Action != "block" || audit[0].Reason != msg {
@@ -400,36 +400,36 @@ func TestJepaAdviceReadsWebFetchOnly(t *testing.T) {
 	}
 }
 
-// A value of ARTEX_JEPA_* that cannot be read stops the start, before the
+// A value of RURU_JEPA_* that cannot be read stops the start, before the
 // database is reached.
 func TestNewManagerRefusesAnUnreadableJepaMode(t *testing.T) {
-	t.Setenv("ARTEX_JEPA_MODE", "on")
+	t.Setenv("RURU_JEPA_MODE", "on")
 	m, err := NewManager(t.TempDir(), "")
 	if err == nil {
 		m.Close()
-		t.Fatal("the manager started with ARTEX_JEPA_MODE=on")
+		t.Fatal("the manager started with RURU_JEPA_MODE=on")
 	}
-	if !strings.Contains(err.Error(), "ARTEX_JEPA_MODE") {
+	if !strings.Contains(err.Error(), "RURU_JEPA_MODE") {
 		t.Fatalf("err = %v, want it to name the variable", err)
 	}
 }
 
 // jepaTestManager starts a manager with the world model in the given mode
-// ("" leaves every ARTEX_JEPA_* variable unset) and a task with one in-scope
+// ("" leaves every RURU_JEPA_* variable unset) and a task with one in-scope
 // service. It returns the manager, the task, its id and the asset.
 func jepaTestManager(t *testing.T, mode string) (*Manager, *Task, int64, int64) {
 	t.Helper()
-	for _, name := range []string{"ARTEX_JEPA_MODE", "ARTEX_JEPA_URL", "ARTEX_JEPA_TOKEN", "ARTEX_JEPA_RECORD", "ARTEX_JEPA_TIMEOUT"} {
+	for _, name := range []string{"RURU_JEPA_MODE", "RURU_JEPA_URL", "RURU_JEPA_TOKEN", "RURU_JEPA_RECORD", "RURU_JEPA_TIMEOUT"} {
 		t.Setenv(name, "")
 	}
 	if mode != "" {
 		srv := httptest.NewServer(&fakeWorldModel{})
 		t.Cleanup(srv.Close)
-		t.Setenv("ARTEX_JEPA_MODE", mode)
-		t.Setenv("ARTEX_JEPA_URL", srv.URL)
-		t.Setenv("ARTEX_JEPA_TOKEN", jepaTestToken)
+		t.Setenv("RURU_JEPA_MODE", mode)
+		t.Setenv("RURU_JEPA_URL", srv.URL)
+		t.Setenv("RURU_JEPA_TOKEN", jepaTestToken)
 		// The default deadline is a few milliseconds: too short for a loaded test machine.
-		t.Setenv("ARTEX_JEPA_TIMEOUT", "1s")
+		t.Setenv("RURU_JEPA_TIMEOUT", "1s")
 	}
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
@@ -617,7 +617,7 @@ func TestJepaShadowModeOnlyKeepsTheLedgerPG(t *testing.T) {
 func TestJepaIsOffByDefaultPG(t *testing.T) {
 	m, task, _, _ := jepaTestManager(t, "")
 	if m.jepa != nil {
-		t.Fatal("an engine runs without any ARTEX_JEPA_* variable")
+		t.Fatal("an engine runs without any RURU_JEPA_* variable")
 	}
 	if _, err := os.Stat(filepath.Join(m.dir, jepaDirName)); !os.IsNotExist(err) {
 		t.Fatalf("the archive directory exists while the world model is off (err=%v)", err)

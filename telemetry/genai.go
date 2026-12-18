@@ -6,8 +6,8 @@ import (
 )
 
 // Attribute keys from the OTel GenAI semantic conventions
-// (github.com/open-telemetry/semantic-conventions-genai), plus ARTEX's own
-// identifiers under the artex.* namespace.
+// (github.com/open-telemetry/semantic-conventions-genai), plus RURU's own
+// identifiers under the ruru.* namespace.
 const (
 	AttrOperationName         = "gen_ai.operation.name"
 	AttrProviderName          = "gen_ai.provider.name"
@@ -22,8 +22,8 @@ const (
 	AttrOutputMessages        = "gen_ai.output.messages"
 	AttrErrorType             = "error.type"
 
-	AttrTaskID     = "artex.task.id"
-	AttrLLMProfile = "artex.llm.profile"
+	AttrTaskID     = "ruru.task.id"
+	AttrLLMProfile = "ruru.llm.profile"
 
 	// OperationChat is gen_ai.operation.name for a chat completion.
 	OperationChat = "chat"

@@ -4,7 +4,7 @@
 #
 # Triggers (see bot.yml):
 #   - issue opened: exactly one triage comment per issue
-#   - comment that mentions @artex-bot outside quoted text and code: answers
+#   - comment that mentions @ruru-bot outside quoted text and code: answers
 #     that comment (works in PR threads too, since issue_comment fires there)
 #   - pull request opened: one first-look review comment
 # The bot never posts an approving review and never replies to itself,
@@ -13,7 +13,7 @@ set -uo pipefail
 
 MAX_CHARS=8000
 FOOTER='---
-🤖 automated reply from the repo bot. A human maintainer reads everything. Ping me in any comment with `@artex-bot`.'
+🤖 automated reply from the repo bot. A human maintainer reads everything. Ping me in any comment with `@ruru-bot`.'
 
 log() { echo "[bot] $*"; }
 
@@ -125,7 +125,7 @@ already_triaged() { # $1 = issue number
 # not asked it anything.
 #
 # The question is the whole comment, because the mention can come last ("where
-# is the proxy configured? cc @artex-bot"). A comment too long for the model's
+# is the proxy configured? cc @ruru-bot"). A comment too long for the model's
 # input is cut down to half of it, which leaves the other half to the
 # repository summary: first its quoted lines and code blocks go, each run
 # leaving a one-line note, then the text farthest from the mention on either

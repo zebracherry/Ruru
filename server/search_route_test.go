@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/db"
 )
 
 func TestLLMModelsRejectsCrossOriginKeyRedirect(t *testing.T) {
@@ -37,7 +37,7 @@ func TestLLMModelsRejectsCrossOriginKeyRedirect(t *testing.T) {
 
 // net/http caches environment proxy settings once per process.
 func TestWebSearchProbeEnvironment(t *testing.T) {
-	const child = "ARTEX_SEARCH_ENV_CHILD"
+	const child = "RURU_SEARCH_ENV_CHILD"
 	if os.Getenv(child) == "1" {
 		for _, backend := range []string{"ddgs", "brave-free", "tavily", "keenable"} {
 			s := &Server{m: &Manager{webSearchBackend: backend, braveKey: "fixture", tavilyKey: "fixture", keenableKey: "fixture"}}
@@ -58,7 +58,7 @@ func TestWebSearchProbeEnvironment(t *testing.T) {
 	cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestWebSearchProbeEnvironment$")
 	// The child must not wait on the parent suite's database advisory lock.
 	cmd.Env = append(os.Environ(), child+"=1", "HTTPS_PROXY="+proxy.URL, "https_proxy="+proxy.URL, "NO_PROXY=", "no_proxy=",
-		"ARTEX_PG_DSN=postgres://artex@127.0.0.1:1/none?sslmode=disable&connect_timeout=2")
+		"RURU_PG_DSN=postgres://ruru@127.0.0.1:1/none?sslmode=disable&connect_timeout=2")
 	if out, err := cmd.CombinedOutput(); err != nil || hits.Load() != 0 {
 		t.Fatalf("environment proxy hits %d, child error %v: %s", hits.Load(), err, out)
 	}

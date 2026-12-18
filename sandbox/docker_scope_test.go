@@ -29,25 +29,25 @@ func TestDockerBackendRecreatesProxyWhenScopeApproved(t *testing.T) {
 
 	fake := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method + " " + r.URL.Path {
-		case "GET /networks/artex-task-6":
+		case "GET /networks/ruru-task-6":
 			_ = json.NewEncoder(w).Encode(map[string]any{"Internal": true, "Driver": "bridge", "Options": fakeIsolatedBridgeOptions(), "Labels": labels})
 		case "GET /networks/egress-net":
 			_, _ = w.Write([]byte("{}"))
 		case "GET /networks":
 			_, _ = w.Write([]byte(`[{"Name":"egress-net","Driver":"bridge","IPAM":{"Config":[{"Subnet":"172.18.0.0/16"}]}}]`))
-		case "DELETE /containers/artex-egress-6":
+		case "DELETE /containers/ruru-egress-6":
 			mu.Lock()
 			proxyDeletes++
 			mu.Unlock()
 			w.WriteHeader(http.StatusNoContent)
-		case "DELETE /containers/artex-worker-6":
+		case "DELETE /containers/ruru-worker-6":
 			w.WriteHeader(http.StatusNotFound)
 		case "POST /networks/egress-net/connect":
 			w.WriteHeader(http.StatusNoContent)
 		case "POST /containers/create":
 			name := r.URL.Query().Get("name")
 			switch name {
-			case "artex-egress-6":
+			case "ruru-egress-6":
 				var spec struct {
 					Env []string `json:"Env"`
 				}
@@ -58,7 +58,7 @@ func TestDockerBackendRecreatesProxyWhenScopeApproved(t *testing.T) {
 				proxyEnvs = append(proxyEnvs, spec.Env)
 				mu.Unlock()
 				_ = json.NewEncoder(w).Encode(map[string]string{"Id": id})
-			case "artex-worker-6":
+			case "ruru-worker-6":
 				mu.Lock()
 				workerCreates++
 				mu.Unlock()
@@ -70,7 +70,7 @@ func TestDockerBackendRecreatesProxyWhenScopeApproved(t *testing.T) {
 			w.WriteHeader(http.StatusNoContent)
 		case "GET /containers/proxy-1/json", "GET /containers/proxy-2/json", "GET /containers/proxy-3/json":
 			n := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/containers/proxy-"), "/json")
-			fmt.Fprintf(w, `{"NetworkSettings":{"Networks":{"artex-task-6":{"IPAddress":"172.29.0.%s"},"egress-net":{"IPAddress":"172.18.0.9"}}}}`, n)
+			fmt.Fprintf(w, `{"NetworkSettings":{"Networks":{"ruru-task-6":{"IPAddress":"172.29.0.%s"},"egress-net":{"IPAddress":"172.18.0.9"}}}}`, n)
 		case "POST /containers/worker-1/exec":
 			_ = json.NewEncoder(w).Encode(map[string]string{"Id": "exec-1"})
 		case "POST /exec/exec-1/start":
@@ -100,21 +100,21 @@ func TestDockerBackendRecreatesProxyWhenScopeApproved(t *testing.T) {
 		return ""
 	}
 
-	// 1. Initial exec before approval: proxy starts with empty ARTEX_SCOPE_DOMAINS.
+	// 1. Initial exec before approval: proxy starts with empty RURU_SCOPE_DOMAINS.
 	if _, err := b.Exec(ctx, "6", ExecRequest{Argv: []string{"true"}, TimeoutMS: 1000}); err != nil {
 		t.Fatalf("Exec #1: %v", err)
 	}
-	// 2. Scope approved (root_domain xxx.com): proxy is deleted and recreated with ARTEX_SCOPE_DOMAINS=xxx.com.
+	// 2. Scope approved (root_domain xxx.com): proxy is deleted and recreated with RURU_SCOPE_DOMAINS=xxx.com.
 	if _, err := b.Exec(ctx, "6", ExecRequest{Argv: []string{"true"}, TimeoutMS: 1000, ScopeDomains: []string{"xxx.com"}}); err != nil {
 		t.Fatalf("Exec #2: %v", err)
 	}
-	// 3. Scope revoked: proxy is deleted and recreated with empty ARTEX_SCOPE_DOMAINS.
+	// 3. Scope revoked: proxy is deleted and recreated with empty RURU_SCOPE_DOMAINS.
 	resp, err := b.Exec(ctx, "6", ExecRequest{Argv: []string{"true"}, TimeoutMS: 1000})
 	if err != nil {
 		t.Fatalf("Exec #3: %v", err)
 	}
 	// The panel learns the recreated proxy's name and task-network address.
-	if want := []string{"artex-egress-6", "172.29.0.3"}; !slices.Equal(resp.ProxyHosts, want) {
+	if want := []string{"ruru-egress-6", "172.29.0.3"}; !slices.Equal(resp.ProxyHosts, want) {
 		t.Fatalf("ProxyHosts = %q, want %q", resp.ProxyHosts, want)
 	}
 
@@ -126,18 +126,18 @@ func TestDockerBackendRecreatesProxyWhenScopeApproved(t *testing.T) {
 	if proxyDeletes != 3 || len(proxyEnvs) != 3 {
 		t.Fatalf("proxyDeletes=%d len(proxyEnvs)=%d, want 3/3", proxyDeletes, len(proxyEnvs))
 	}
-	if got := envVal(proxyEnvs[0], "ARTEX_SCOPE_DOMAINS"); got != "" {
-		t.Fatalf("initial ARTEX_SCOPE_DOMAINS = %q, want empty", got)
+	if got := envVal(proxyEnvs[0], "RURU_SCOPE_DOMAINS"); got != "" {
+		t.Fatalf("initial RURU_SCOPE_DOMAINS = %q, want empty", got)
 	}
-	approvedDomains := envVal(proxyEnvs[1], "ARTEX_SCOPE_DOMAINS")
+	approvedDomains := envVal(proxyEnvs[1], "RURU_SCOPE_DOMAINS")
 	if approvedDomains != "xxx.com" {
-		t.Fatalf("approved ARTEX_SCOPE_DOMAINS = %q, want xxx.com", approvedDomains)
+		t.Fatalf("approved RURU_SCOPE_DOMAINS = %q, want xxx.com", approvedDomains)
 	}
-	if got := envVal(proxyEnvs[2], "ARTEX_SCOPE_DOMAINS"); got != "" {
-		t.Fatalf("revoked ARTEX_SCOPE_DOMAINS = %q, want empty", got)
+	if got := envVal(proxyEnvs[2], "RURU_SCOPE_DOMAINS"); got != "" {
+		t.Fatalf("revoked RURU_SCOPE_DOMAINS = %q, want empty", got)
 	}
 
-	// Verify artex-egress-proxy's policy builder accepts xxx.com from that env var and denies other domains.
+	// Verify ruru-egress-proxy's policy builder accepts xxx.com from that env var and denies other domains.
 	pol, err := NewEgressPolicy("6", ParseCSV(approvedDomains), nil, nil)
 	if err != nil {
 		t.Fatalf("NewEgressPolicy: %v", err)
@@ -169,21 +169,21 @@ func TestDockerBackendRefreshesProxyAddrAfterRestart(t *testing.T) {
 		mu.Lock()
 		defer mu.Unlock()
 		switch r.Method + " " + r.URL.Path {
-		case "GET /networks/artex-task-7":
+		case "GET /networks/ruru-task-7":
 			_ = json.NewEncoder(w).Encode(map[string]any{"Internal": true, "Driver": "bridge", "Options": fakeIsolatedBridgeOptions(), "Labels": labels})
 		case "GET /networks/egress-net":
 			_, _ = w.Write([]byte("{}"))
 		case "GET /networks":
 			_, _ = w.Write([]byte(`[{"Name":"egress-net","Driver":"bridge","IPAM":{"Config":[{"Subnet":"172.18.0.0/16"}]}}]`))
-		case "DELETE /containers/artex-egress-7", "DELETE /containers/artex-worker-7":
+		case "DELETE /containers/ruru-egress-7", "DELETE /containers/ruru-worker-7":
 			w.WriteHeader(http.StatusNotFound)
 		case "POST /networks/egress-net/connect":
 			w.WriteHeader(http.StatusNoContent)
 		case "POST /containers/create":
 			switch r.URL.Query().Get("name") {
-			case "artex-egress-7":
+			case "ruru-egress-7":
 				_ = json.NewEncoder(w).Encode(map[string]string{"Id": "proxy-1"})
-			case "artex-worker-7":
+			case "ruru-worker-7":
 				_ = json.NewEncoder(w).Encode(map[string]string{"Id": "worker-1"})
 			default:
 				http.NotFound(w, r)
@@ -194,7 +194,7 @@ func TestDockerBackendRefreshesProxyAddrAfterRestart(t *testing.T) {
 			w.WriteHeader(http.StatusNotModified)
 		case "GET /containers/proxy-1/json":
 			proxyInspects++
-			fmt.Fprintf(w, `{"NetworkSettings":{"Networks":{"artex-task-7":{"IPAddress":%q}}}}`, proxyIP)
+			fmt.Fprintf(w, `{"NetworkSettings":{"Networks":{"ruru-task-7":{"IPAddress":%q}}}}`, proxyIP)
 		case "POST /containers/worker-1/exec":
 			_ = json.NewEncoder(w).Encode(map[string]string{"Id": "exec-1"})
 		case "POST /exec/exec-1/start":
@@ -220,7 +220,7 @@ func TestDockerBackendRefreshesProxyAddrAfterRestart(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: Exec: %v", step, err)
 		}
-		if want := []string{"artex-egress-7", wantIP}; !slices.Equal(resp.ProxyHosts, want) {
+		if want := []string{"ruru-egress-7", wantIP}; !slices.Equal(resp.ProxyHosts, want) {
 			t.Fatalf("%s: ProxyHosts = %q, want %q", step, resp.ProxyHosts, want)
 		}
 		mu.Lock()

@@ -35,8 +35,8 @@ func waitForGoroutinesToSettle(t *testing.T, maxAllowed int) {
 }
 
 func TestLLMTimeoutEnvParsing(t *testing.T) {
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "")
-	t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "")
+	t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "")
+	t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "")
 	if got := LLMResponseHeaderTimeout(); got != DefaultLLMResponseHeaderTimeout {
 		t.Fatalf("default header timeout = %v, want %v", got, DefaultLLMResponseHeaderTimeout)
 	}
@@ -44,8 +44,8 @@ func TestLLMTimeoutEnvParsing(t *testing.T) {
 		t.Fatalf("default stream idle timeout = %v, want %v", got, DefaultLLMStreamIdleTimeout)
 	}
 
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "45s")
-	t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "90s")
+	t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "45s")
+	t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "90s")
 	if got := LLMResponseHeaderTimeout(); got != 45*time.Second {
 		t.Fatalf("override header timeout = %v, want 45s", got)
 	}
@@ -54,8 +54,8 @@ func TestLLMTimeoutEnvParsing(t *testing.T) {
 	}
 
 	for _, bad := range []string{"0", "-5s", "not-a-duration"} {
-		t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", bad)
-		t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", bad)
+		t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", bad)
+		t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", bad)
 		if got := LLMResponseHeaderTimeout(); got != DefaultLLMResponseHeaderTimeout {
 			t.Fatalf("invalid header timeout %q = %v, want default %v", bad, got, DefaultLLMResponseHeaderTimeout)
 		}
@@ -64,8 +64,8 @@ func TestLLMTimeoutEnvParsing(t *testing.T) {
 		}
 	}
 
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "72h")
-	t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "72h")
+	t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "72h")
+	t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "72h")
 	if got := LLMResponseHeaderTimeout(); got != maxLLMTimeout {
 		t.Fatalf("clamped header timeout = %v, want %v", got, maxLLMTimeout)
 	}
@@ -75,8 +75,8 @@ func TestLLMTimeoutEnvParsing(t *testing.T) {
 }
 
 func TestLLMTransportResponseHeaderTimeout(t *testing.T) {
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "150ms")
-	t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "5s")
+	t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "150ms")
+	t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "5s")
 
 	release := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -131,8 +131,8 @@ func TestLLMTransportResponseHeaderTimeout(t *testing.T) {
 }
 
 func TestLLMTransportStreamIdleTimeout(t *testing.T) {
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
-	t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "150ms")
+	t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
+	t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "150ms")
 
 	release := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -203,8 +203,8 @@ func TestLLMTransportStreamIdleTimeout(t *testing.T) {
 }
 
 func TestLLMTransportActiveStreamSurvivesPastTimeout(t *testing.T) {
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "150ms")
-	t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "150ms")
+	t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "150ms")
+	t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "150ms")
 
 	const totalChunks = 10
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -264,8 +264,8 @@ func TestLLMTransportActiveStreamSurvivesPastTimeout(t *testing.T) {
 }
 
 func TestLLMTransportPreservesProxyAndExtraBody(t *testing.T) {
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
-	t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "5s")
+	t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
+	t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "5s")
 
 	t.Run("proxy and extra_body", func(t *testing.T) {
 		var proxyHits atomic.Int32
@@ -354,8 +354,8 @@ func TestLLMTransportPreservesProxyAndExtraBody(t *testing.T) {
 }
 
 func TestLLMTransportCallerCancelNotMisclassifiedAsTimeout(t *testing.T) {
-	t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
-	t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "5s")
+	t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
+	t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "5s")
 
 	release := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -496,8 +496,8 @@ func TestLLMIdleTimeoutReadCloserEOFHandling(t *testing.T) {
 		}
 
 		t.Run("custom RoundTripper end-to-end", func(t *testing.T) {
-			t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
-			t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "80ms")
+			t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
+			t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "80ms")
 
 			cfg := ConfigFrom("openai", "gpt-4o", "http://llm.example.invalid/v1", "synthetic-key", "")
 			cfg.Retry.ConnectAttempts = -1
@@ -579,8 +579,8 @@ func TestLLMIdleTimeoutReadCloserEOFHandling(t *testing.T) {
 		}
 
 		t.Run("custom RoundTripper end-to-end", func(t *testing.T) {
-			t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
-			t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "5s")
+			t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
+			t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "5s")
 
 			blocking := make(chan struct{})
 			cfg := ConfigFrom("openai", "gpt-4o", "http://llm.example.invalid/v1", "synthetic-key", "")
@@ -692,8 +692,8 @@ func TestLLMIdleTimeoutReadCloserEOFHandling(t *testing.T) {
 			},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
-				t.Setenv("ARTEX_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
-				t.Setenv("ARTEX_LLM_STREAM_IDLE_TIMEOUT", "5s")
+				t.Setenv("RURU_LLM_RESPONSE_HEADER_TIMEOUT", "5s")
+				t.Setenv("RURU_LLM_STREAM_IDLE_TIMEOUT", "5s")
 
 				cfg := ConfigFrom("openai", "gpt-4o", "http://llm.example.invalid/v1", "synthetic-key", "")
 				cfg.Retry.ConnectAttempts = -1

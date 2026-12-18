@@ -4,16 +4,16 @@
 images:
   tag: "0.8.0"
   worker:
-    repository: registry.example.com:5000/artex-worker
+    repository: registry.example.com:5000/ruru-worker
     digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
   pullSecrets: [regcred]
-existingSecret: artex-secrets
+existingSecret: ruru-secrets
 panel:
   recordingProxy:
     enabled: true
   env:
-    ARTEX_LLM_PROVIDER: anthropic
-    ARTEX_UPDATE_CHECK: "0"
+    RURU_LLM_PROVIDER: anthropic
+    RURU_UPDATE_CHECK: "0"
 sandbox:
   runtimeClassName: gvisor
   globalDefaultPriorityClass: default-priority
@@ -50,7 +50,7 @@ networkPolicy:
 ingress:
   enabled: true
   className: nginx
-  host: artex.example.com
+  host: ruru.example.com
   tls:
-    - hosts: [artex.example.com]
-      secretName: artex-tls
+    - hosts: [ruru.example.com]
+      secretName: ruru-tls

@@ -23,14 +23,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/notify"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/config"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/egress"
+	"github.com/zebracherry/ruru/guard"
+	"github.com/zebracherry/ruru/intercept"
+	"github.com/zebracherry/ruru/notify"
+	"github.com/zebracherry/ruru/sandbox"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 )
@@ -571,7 +571,7 @@ func (s *Server) runCommandTool(ctx context.Context, key string, execRaw json.Ra
 		}
 		sresp, serr := agent.ExecInSandbox(ctx, []string{"bash", "-c", cmd}, workDir, spec.TimeoutMs, env)
 		if serr != nil {
-			res = actool.Errorf(fmt.Sprintf("sandbox command tool failed (ARTEX_SANDBOX=required, no local fallback): %v", serr))
+			res = actool.Errorf(fmt.Sprintf("sandbox command tool failed (RURU_SANDBOX=required, no local fallback): %v", serr))
 		} else {
 			out := sresp.Stdout
 			if sresp.Stderr != "" {
@@ -630,7 +630,7 @@ func (s *Server) runScriptTool(ctx context.Context, key string, execRaw json.Raw
 		// to block symlink escape) so large scripts/params never hit argv E2BIG.
 		sresp, serr := execScriptInSandbox(ctx, key, spec.Code, rawParams, workDir, spec.TimeoutMs, sessionEnv)
 		if serr != nil {
-			err = fmt.Errorf("sandbox script tool failed (ARTEX_SANDBOX=required, no local fallback): %w", serr)
+			err = fmt.Errorf("sandbox script tool failed (RURU_SANDBOX=required, no local fallback): %w", serr)
 		} else {
 			body = sresp.Stdout
 			if sresp.Stderr != "" {
@@ -737,7 +737,7 @@ func (s *Server) runHTTPTool(ctx context.Context, key string, execRaw json.RawMe
 	// the tool's own proxy with a check or a pinned dialer that was skipped
 	// because another read saw the recording or global proxy.
 	toolProxy := s.chooseHTTPToolProxy(spec)
-	// ARTEX_SANDBOX=required: the request leaves from the panel process, not from
+	// RURU_SANDBOX=required: the request leaves from the panel process, not from
 	// the task's worker container and its egress proxy. The task's egress policy,
 	// the one WebFetch enforces, applies here to the URL, to every redirect hop
 	// and to every connection (see sandboxHTTPTransport); a refusal is final,
@@ -781,7 +781,7 @@ func (s *Server) runHTTPTool(ctx context.Context, key string, execRaw json.RawMe
 	// mode too: the sandbox scope says where the panel may connect, not which
 	// targets the operator approved.
 	if proxy := toolProxy.own; proxy != "" {
-		// The proxy is a direct hop: ARTEX dials it itself, so its pin binds
+		// The proxy is a direct hop: RURU dials it itself, so its pin binds
 		// the addresses the approval resolved, not the name alone.
 		if res := intercept.GateRenderedURL(intercept.WithDirectHop(ctx), key, gateProxyURL(proxy)); res.Code != "" {
 			return actool.Errorf(guard.TargetBlockMessage(res)), nil
@@ -1272,8 +1272,8 @@ func execScriptInSandbox(ctx context.Context, key, code string, rawParams []byte
 	var nonce [8]byte
 	_, _ = rand.Read(nonce[:])
 	tag := hex.EncodeToString(nonce[:])
-	scriptName := ".artex-tool-" + tag + ".py"
-	paramsName := ".artex-tool-" + tag + ".json"
+	scriptName := ".ruru-tool-" + tag + ".py"
+	paramsName := ".ruru-tool-" + tag + ".json"
 
 	writeFile := func(name string, data []byte) error {
 		f, err := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)

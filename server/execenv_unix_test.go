@@ -14,8 +14,8 @@ func TestExecutorEnvAllowlist(t *testing.T) {
 	env := []string{
 		"PATH=/usr/bin", "LANG=C.UTF-8", "LC_ALL=C", "LC_CTYPE=C.UTF-8", "HTTP_PROXY=http://127.0.0.1:8788",
 		"SSL_CERT_FILE=/ca.pem", "PLAYWRIGHT_BROWSERS_PATH=/pw", envExecHome + "=/data/exec-home",
-		"ARTEX_PG_DSN=postgres://artex:pw@postgres/artex", "OPENAI_API_KEY=sk-x",
-		"MY_COMPANY_TOKEN=t0k3n", "LC_REVIEW_SECRET=leak", "ARTEX_NOISE_PROFILE=quiet", "MCP_TOKEN=abc",
+		"RURU_PG_DSN=postgres://ruru:pw@postgres/ruru", "OPENAI_API_KEY=sk-x",
+		"MY_COMPANY_TOKEN=t0k3n", "LC_REVIEW_SECRET=leak", "RURU_NOISE_PROFILE=quiet", "MCP_TOKEN=abc",
 		envExecKeep + "=MCP_TOKEN", "malformed", "=empty-name",
 	}
 	got := strings.Join(executorEnv(env, map[string]bool{"MCP_TOKEN": true}), "|")
@@ -56,7 +56,7 @@ func TestWithExecKeep(t *testing.T) {
 func TestSharedBrowserHeadedEnvKeepsDisplay(t *testing.T) {
 	t.Setenv("DISPLAY", ":99")
 	t.Setenv("XAUTHORITY", "/home/operator/.Xauthority")
-	t.Setenv("ARTEX_ISOLATION_CANARY", "canary")
+	t.Setenv("RURU_ISOLATION_CANARY", "canary")
 	has := func(env []string, want string) bool {
 		for _, kv := range env {
 			if kv == want {
@@ -72,7 +72,7 @@ func TestSharedBrowserHeadedEnvKeepsDisplay(t *testing.T) {
 			t.Fatalf("headed browser env missing %q: %v", want, headed)
 		}
 	}
-	if has(headed, "ARTEX_ISOLATION_CANARY=canary") {
+	if has(headed, "RURU_ISOLATION_CANARY=canary") {
 		t.Fatalf("headed browser env kept a non-display variable: %v", headed)
 	}
 	headless := sharedBrowserProcessEnv(priv, false)
@@ -87,10 +87,10 @@ func TestSharedBrowserHeadedEnvKeepsDisplay(t *testing.T) {
 
 // agentProcessEnv filters only for an executor.
 func TestAgentProcessEnv(t *testing.T) {
-	t.Setenv("ARTEX_ISOLATION_CANARY", "canary")
+	t.Setenv("RURU_ISOLATION_CANARY", "canary")
 	has := func(env []string) bool {
 		for _, kv := range env {
-			if strings.HasPrefix(kv, "ARTEX_ISOLATION_CANARY=") {
+			if strings.HasPrefix(kv, "RURU_ISOLATION_CANARY=") {
 				return true
 			}
 		}

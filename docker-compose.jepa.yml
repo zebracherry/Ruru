@@ -1,15 +1,15 @@
-# Optional world model sidecar (artex-jepa, see docs/jepa.md).
+# Optional world model sidecar (ruru-jepa, see docs/jepa.md).
 # Enable by adding this overlay to every compose command:
 #   docker compose -f docker-compose.yml -f docker-compose.jepa.yml up -d --build
-# Set ARTEX_JEPA_TOKEN in .env first: paste there what `openssl rand -hex 32`
+# Set RURU_JEPA_TOKEN in .env first: paste there what `openssl rand -hex 32`
 # prints (Compose runs no command it finds in .env). Without this overlay the
 # main compose file is unchanged and the panel never calls the service.
 # Needs Docker Engine 28 or later, for the isolated bridge at the end of this
 # file.
 #
-# The image is built from Dockerfile.jepa as artex-jepa:local. To pull a
-# released one instead, set ARTEX_JEPA_IMAGE in .env to
-# ghcr.io/baarai/artex-jepa:<tag>, with the tag of the panel image, and start
+# The image is built from Dockerfile.jepa as ruru-jepa:local. To pull a
+# released one instead, set RURU_JEPA_IMAGE in .env to
+# ghcr.io/zebracherry/ruru-jepa:<tag>, with the tag of the panel image, and start
 # without --build (with it, Compose builds Dockerfile.jepa under that name):
 #   docker compose -f docker-compose.ghcr.yml -f docker-compose.jepa.yml up -d
 #
@@ -20,16 +20,16 @@
 #   docker compose -f docker-compose.yml -f docker-compose.jepa.yml run --rm jepa-fetch \
 #     --url https://... --sha256 <64 hexadecimal characters>
 services:
-  artex:
+  ruru:
     environment:
-      ARTEX_JEPA_MODE: ${ARTEX_JEPA_MODE:-shadow}
-      ARTEX_JEPA_URL: http://jepa:8790
-      ARTEX_JEPA_TOKEN: ${ARTEX_JEPA_TOKEN:?Please set ARTEX_JEPA_TOKEN in .env}
-      ARTEX_JEPA_RECORD: ${ARTEX_JEPA_RECORD:-true}
+      RURU_JEPA_MODE: ${RURU_JEPA_MODE:-shadow}
+      RURU_JEPA_URL: http://jepa:8790
+      RURU_JEPA_TOKEN: ${RURU_JEPA_TOKEN:?Please set RURU_JEPA_TOKEN in .env}
+      RURU_JEPA_RECORD: ${RURU_JEPA_RECORD:-true}
       # Empty: the panel's defaults (25ms, 1, 0.5).
-      ARTEX_JEPA_TIMEOUT: ${ARTEX_JEPA_TIMEOUT:-}
-      ARTEX_JEPA_TAU_SURPRISE: ${ARTEX_JEPA_TAU_SURPRISE:-}
-      ARTEX_JEPA_TAU_UNCERTAIN: ${ARTEX_JEPA_TAU_UNCERTAIN:-}
+      RURU_JEPA_TIMEOUT: ${RURU_JEPA_TIMEOUT:-}
+      RURU_JEPA_TAU_SURPRISE: ${RURU_JEPA_TAU_SURPRISE:-}
+      RURU_JEPA_TAU_UNCERTAIN: ${RURU_JEPA_TAU_UNCERTAIN:-}
     networks:
       - default
       - jepa-internal
@@ -38,14 +38,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.jepa
-    image: ${ARTEX_JEPA_IMAGE:-artex-jepa:local}
+    image: ${RURU_JEPA_IMAGE:-ruru-jepa:local}
     # No host port and attached ONLY to the internal network: only the panel
     # reaches it, and it has no outbound network at all. Never attach it to
     # runner-net, egress-net, capture-net or a task network.
     networks:
       - jepa-internal
     environment:
-      ARTEX_JEPA_TOKEN: ${ARTEX_JEPA_TOKEN:?Please set ARTEX_JEPA_TOKEN in .env}
+      RURU_JEPA_TOKEN: ${RURU_JEPA_TOKEN:?Please set RURU_JEPA_TOKEN in .env}
     # The checkpoint jepa-train or jepa-fetch writes. The service only reads it.
     volumes:
       - jepa-model:/data/jepa:ro
@@ -77,10 +77,10 @@ services:
   # Arguments given to `run` go to the trainer, for example
   # `run --rm jepa-train --resume /data/jepa/model.safetensors`.
   # Build the image first (`up --build` above), or name a released one in
-  # ARTEX_JEPA_IMAGE. After a run, restart jepa (or POST /v1/reload) to load
+  # RURU_JEPA_IMAGE. After a run, restart jepa (or POST /v1/reload) to load
   # the new checkpoint.
   jepa-train:
-    image: ${ARTEX_JEPA_IMAGE:-artex-jepa:local}
+    image: ${RURU_JEPA_IMAGE:-ruru-jepa:local}
     profiles: ["train"]
     user: "0:10002"
     network_mode: none
@@ -112,10 +112,10 @@ services:
   # service, only once its SHA-256 matches --sha256. A checkpoint that is
   # already on the volume is kept: add --force to replace it.
   # Build the image first (`up --build` above), or name a released one in
-  # ARTEX_JEPA_IMAGE. After a download, restart jepa (or POST /v1/reload) to
+  # RURU_JEPA_IMAGE. After a download, restart jepa (or POST /v1/reload) to
   # load the checkpoint.
   jepa-fetch:
-    image: ${ARTEX_JEPA_IMAGE:-artex-jepa:local}
+    image: ${RURU_JEPA_IMAGE:-ruru-jepa:local}
     profiles: ["fetch"]
     networks:
       - jepa-fetch

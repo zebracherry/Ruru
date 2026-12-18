@@ -27,19 +27,19 @@ import (
 	"time"
 )
 
-// DockerConfig configures the DockerBackend for artex-runner.
+// DockerConfig configures the DockerBackend for ruru-runner.
 type DockerConfig struct {
 	MCPProfiles       map[string]MCPProfile // administrator-owned; never populated from exec requests
 	SocketPath        string                // default /var/run/docker.sock
-	WorkerImage       string                // default artex-worker:local
-	ProxyImage        string                // default artex-egress-proxy:local
+	WorkerImage       string                // default ruru-worker:local
+	ProxyImage        string                // default ruru-egress-proxy:local
 	WorkspaceRoot     string                // panel/runner path, default /app/data/tasks
 	HostWorkspaceRoot string                // host path used in Docker bind mounts (defaults to WorkspaceRoot)
 	AuditRoot         string                // proxy-only egress audit log dir (never mounted into worker)
 	HostAuditRoot     string                // host path used in Docker bind mounts for AuditRoot
 	KeysRoot          string                // key dir (jwt.key, secret.key); resolved only to refuse extra binds into it
 	HostKeysRoot      string                // host path backing KeysRoot, for the refused-roots gate
-	TaskNetPrefix     string                // default artex-task-
+	TaskNetPrefix     string                // default ruru-task-
 	EgressNet         string                // default egress-net
 	// TaskDNS overrides the DNS servers of the egress proxy. The worker does
 	// not resolve names, so it keeps no DNS configuration. Empty keeps
@@ -66,7 +66,7 @@ type DockerConfig struct {
 	WorkerMemoryMiB int64
 	// ADBAllowEndpoints are exact ip:port ADB platform endpoints passed to
 	// each task egress proxy (SOCKS5 CONNECT only) and the first one to the
-	// worker and MCP containers as ARTEX_ADB_ENDPOINT for the task-scoped ADB
+	// worker and MCP containers as RURU_ADB_ENDPOINT for the task-scoped ADB
 	// broker. Never a CIDR, never written to task_scope, never an HTTP/HTTPS
 	// target.
 	ADBAllowEndpoints []netip.AddrPort
@@ -83,7 +83,7 @@ type DockerConfig struct {
 	// The worker runs as uid 10001, so it needs this supplementary group to open
 	// the device. 0 adds no group.
 	WorkerKVMGID int
-	// Landlock is the filesystem policy mode handed to artex-exec-wrap:
+	// Landlock is the filesystem policy mode handed to ruru-exec-wrap:
 	// LandlockEnforce when empty, LandlockRequired to fail closed where the
 	// kernel cannot enforce it, or LandlockOff.
 	Landlock string
@@ -96,7 +96,7 @@ type captureRequest struct {
 }
 
 // labelCaptureCA marks a worker created with the capture CA mount.
-const labelCaptureCA = "artex.capture_ca"
+const labelCaptureCA = "ruru.capture_ca"
 
 // captureCAFile is the recording CA inside a task's capture directory.
 const captureCAFile = "ca.pem"
@@ -383,7 +383,7 @@ func (b *DockerBackend) TaskIDs() []string {
 }
 
 // Recover discovers existing runner-created containers by label on startup.
-// It strictly filters by artex.managed_by=artex-runner so it never adopts foreign containers.
+// It strictly filters by ruru.managed_by=ruru-runner so it never adopts foreign containers.
 func (b *DockerBackend) Recover(ctx context.Context) (int, error) {
 	filters, _ := json.Marshal(map[string][]string{
 		"label": {LabelManagedBy + "=" + ManagedByRunner},
@@ -526,7 +526,7 @@ func (b *DockerBackend) ensureNetwork(ctx context.Context, name string, internal
 	return nil
 }
 
-// proxyNeverList is the ARTEX_NEVER_CIDRS of a task's proxy: neverCIDRs, the
+// proxyNeverList is the RURU_NEVER_CIDRS of a task's proxy: neverCIDRs, the
 // subnets of the egress network, of the capture network and of the task
 // network, the gateway of every bridge network (an address of the Docker
 // host), and the NAT64 forms of the denied IPv4 ranges. Every task's proxy is
@@ -905,7 +905,7 @@ func (b *DockerBackend) resolveHostWorkspaceRoot(ctx context.Context) string {
 	if filepath.IsAbs(cur) && cur != b.cfg.WorkspaceRoot {
 		return cur
 	}
-	// When running inside Docker (artex-runner container), inspect our own container
+	// When running inside Docker (ruru-runner container), inspect our own container
 	// mounts via the Docker API to discover the exact host path backing WorkspaceRoot.
 	if h := b.hostPathForDest(ctx, b.cfg.WorkspaceRoot); h != "" {
 		b.setHostRoot(&b.cfg.HostWorkspaceRoot, h)
@@ -937,7 +937,7 @@ func (b *DockerBackend) resolveHostAuditRoot(ctx context.Context) string {
 // that would expose jwt.key/secret.key to the runner on every install just to learn
 // the path -- so the host path is found without the mount, in order:
 //
-//  1. an explicit operator override: ARTEX_HOST_KEYS_ROOT (absolute, != KeysRoot);
+//  1. an explicit operator override: RURU_HOST_KEYS_ROOT (absolute, != KeysRoot);
 //  2. the key dir's own mount, if an operator still identity-mounts it (legacy);
 //  3. derived from the discovered host workspace root by applying the in-container
 //     offset from WorkspaceRoot to KeysRoot. Compose binds data/ and keys/ as
@@ -965,7 +965,7 @@ func (b *DockerBackend) resolveHostKeysRoot(ctx context.Context) string {
 	return ""
 }
 
-// buildExtraBindPolicy resolves the operator allowlist and the refused ARTEX dirs
+// buildExtraBindPolicy resolves the operator allowlist and the refused RURU dirs
 // for one spawn. An allowlisted root is honoured only when identity bind-mounted
 // (ROOT:ROOT) into the runner, so its symlinks can be resolved here.
 func (b *DockerBackend) buildExtraBindPolicy(ctx context.Context) extraBindPolicy {
@@ -991,7 +991,7 @@ func (b *DockerBackend) buildExtraBindPolicy(ctx context.Context) extraBindPolic
 		}
 	}
 
-	// ARTEX's own runtime dirs are refused areas (with their parents, so /app/data
+	// RURU's own runtime dirs are refused areas (with their parents, so /app/data
 	// and the install dir are covered too). Each is added both cleaned and, best
 	// effort, fully symlink-resolved: normalizeExtraBind compares the symlink-resolved
 	// realSource against this set, so a symlinked install path would otherwise let a
@@ -1079,7 +1079,7 @@ func isGVisorRuntime(name, path string) bool {
 // usesGVisorRuntime reports whether the Docker daemon's default container
 // runtime is gVisor (runsc). Standard runtimes (runc, crun) run Docker's
 // embedded DNS at 127.0.0.11, which forwards to HostConfig.Dns while resolving
-// capture-net container names such as artex:8788. Over-mounting /etc/resolv.conf
+// capture-net container names such as ruru:8788. Over-mounting /etc/resolv.conf
 // is therefore restricted to gVisor, where 127.0.0.11 does not answer.
 func (b *DockerBackend) usesGVisorRuntime(ctx context.Context) bool {
 	b.mu.Lock()
@@ -1122,7 +1122,7 @@ func (b *DockerBackend) usesGVisorRuntime(ctx context.Context) bool {
 }
 
 // writeTaskResolverFile writes the resolver file of the egress proxies. The
-// file is the same for every task (ARTEX_TASK_DNS), and it is kept out of the
+// file is the same for every task (RURU_TASK_DNS), and it is kept out of the
 // tasks' audit directories: a task's proxy has its audit directory mounted
 // read-write and owns it (10001:10001), so a file the runner wrote there by
 // name and bound by path could be swapped for a link, for the runner (root)
@@ -1370,7 +1370,7 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 	netName := b.cfg.TaskNetPrefix + taskID
 	tc.netName = netName
 	proxyName := ProxyName(taskID)
-	workerName := "artex-worker-" + taskID
+	workerName := "ruru-worker-" + taskID
 	if capture != nil {
 		tc.capture = capture.on && b.cfg.CaptureUpstream != ""
 		tc.captureToken = capture.token
@@ -1481,14 +1481,14 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 			denyJSON = string(raw)
 		}
 		proxyEnv := []string{
-			"ARTEX_TASK_ID=" + taskID,
-			"ARTEX_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
-			"ARTEX_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
-			"ARTEX_DENY_RULES=" + denyJSON,
-			fmt.Sprintf("ARTEX_PROXY_PORT=%d", DefaultProxyPort),
-			fmt.Sprintf("ARTEX_SOCKS_PORT=%d", DefaultSocksPort),
-			"ARTEX_EGRESS_LOG_PATH=/audit/egress.jsonl",
-			"ARTEX_NEVER_CIDRS=" + never,
+			"RURU_TASK_ID=" + taskID,
+			"RURU_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
+			"RURU_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
+			"RURU_DENY_RULES=" + denyJSON,
+			fmt.Sprintf("RURU_PROXY_PORT=%d", DefaultProxyPort),
+			fmt.Sprintf("RURU_SOCKS_PORT=%d", DefaultSocksPort),
+			"RURU_EGRESS_LOG_PATH=/audit/egress.jsonl",
+			"RURU_NEVER_CIDRS=" + never,
 			EnvADBAllowEndpoints + "=" + FormatADBAllowEndpoints(b.cfg.ADBAllowEndpoints),
 		}
 		if b.cfg.ADBSerial != "" {
@@ -1498,7 +1498,7 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 			proxyEnv = append(proxyEnv,
 				EnvCaptureUpstream+"="+b.cfg.CaptureUpstream,
 				EnvCaptureToken+"="+tc.captureToken,
-				fmt.Sprintf("ARTEX_CAPTURE_DIRECT_PORT=%d", DefaultCaptureDirectPort))
+				fmt.Sprintf("RURU_CAPTURE_DIRECT_PORT=%d", DefaultCaptureDirectPort))
 		}
 		proxySpec := map[string]any{
 			"Image": b.cfg.ProxyImage,
@@ -1522,13 +1522,13 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 		}
 		b.applyTaskExtraHosts(proxySpec["HostConfig"].(map[string]any))
 		// Omit "Dns" when unset so the serialized spec stays byte-identical
-		// to the pre-feature form for ARTEX_TASK_DNS-less deployments.
+		// to the pre-feature form for RURU_TASK_DNS-less deployments.
 		if len(b.cfg.TaskDNS) > 0 {
 			hostCfg := proxySpec["HostConfig"].(map[string]any)
 			hostCfg["Dns"] = b.cfg.TaskDNS
 			// On standard Docker (runc), HostConfig.Dns already configures the
 			// upstream servers behind Docker's embedded resolver (127.0.0.11),
-			// which must stay active so capture-net container names (artex:8788)
+			// which must stay active so capture-net container names (ruru:8788)
 			// resolve. Only under gVisor (runsc) does 127.0.0.11 fail to answer,
 			// so only gVisor gets the direct /etc/resolv.conf bind mount.
 			if b.usesGVisorRuntime(ctx) {
@@ -1600,7 +1600,7 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 		}
 		workerSpec := map[string]any{
 			"Image":      b.cfg.WorkerImage,
-			"Cmd":        []string{"/usr/local/bin/artex-exec-wrap", "--init"},
+			"Cmd":        []string{"/usr/local/bin/ruru-exec-wrap", "--init"},
 			"User":       fmt.Sprintf("%d:%d", WorkerUID, WorkerGID),
 			"WorkingDir": "/workspace",
 			"Env":        workerEnvList,
@@ -1734,7 +1734,7 @@ func (b *DockerBackend) ensureWorkerStarted(ctx context.Context, tc *taskContain
 	return nil
 }
 
-// Exec runs req.Argv directly inside the task's worker container via /usr/local/bin/artex-exec-wrap
+// Exec runs req.Argv directly inside the task's worker container via /usr/local/bin/ruru-exec-wrap
 // (zero shell interpolation, isolated process group, SIGTERM -> 5s -> SIGKILL on timeout).
 func (b *DockerBackend) Exec(ctx context.Context, taskID string, req ExecRequest) (ExecResponse, error) {
 	capture := req.Capture != nil
@@ -1884,7 +1884,7 @@ func (b *DockerBackend) execContainer(ctx context.Context, workerID string, req 
 	}
 
 	exitCode := *ins.ExitCode
-	// artex-exec-wrap exits 124 when it enforces timeout_ms, but the command
+	// ruru-exec-wrap exits 124 when it enforces timeout_ms, but the command
 	// itself can also exit 124 (coreutils `timeout N cmd` does). Only the
 	// wrapper's own timeout can take timeout_ms or longer, so a 124 that came
 	// back sooner is the command's exit code: keep the worker.
@@ -1909,13 +1909,13 @@ func (b *DockerBackend) execContainer(ctx context.Context, workerID string, req 
 	}, landlockMode), nil
 }
 
-// wrappedExecArgv is the argv artex-runner hands to the exec API: the wrapper
+// wrappedExecArgv is the argv ruru-runner hands to the exec API: the wrapper
 // (process group, timeout kill, no shell interpolation) and the command. An
 // empty landlockMode omits the policy flag, which is what an administrator's
 // MCP image, built against an older wrapper, keeps working with.
 func wrappedExecArgv(req ExecRequest, landlockMode string) []string {
 	argv := make([]string, 0, len(req.Argv)+5+len(req.PathGrants))
-	argv = append(argv, "/usr/local/bin/artex-exec-wrap")
+	argv = append(argv, "/usr/local/bin/ruru-exec-wrap")
 	if landlockMode != "" {
 		argv = append(argv, landlockExecFlag(landlockMode))
 		argv = append(argv, pathGrantArgs(req.PathGrants)...)
@@ -2033,7 +2033,7 @@ func (b *DockerBackend) killWorkerByProcScan(ctx context.Context, workerID strin
 		"AttachStderr": true,
 		"Tty":          false,
 		"User":         fmt.Sprintf("%d:%d", WorkerUID, WorkerGID),
-		"Cmd":          []string{"/usr/local/bin/artex-exec-wrap", "--kill-uid", strconv.Itoa(WorkerUID)},
+		"Cmd":          []string{"/usr/local/bin/ruru-exec-wrap", "--kill-uid", strconv.Itoa(WorkerUID)},
 	})
 	if err != nil {
 		return err

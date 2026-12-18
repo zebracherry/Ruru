@@ -1,7 +1,7 @@
 [project]
-name = "artex-jepa"
+name = "ruru-jepa"
 version = "0.1.0"
-description = "Optional world model scorer of the ARTEX panel"
+description = "Optional world model scorer of the RURU panel"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]

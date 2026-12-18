@@ -125,8 +125,8 @@ func TestADBDeviceConfigured(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("ARTEX_ADB_ENDPOINTS", tc.endpoints)
-			t.Setenv("ARTEX_ADB_SERIAL", tc.serial)
+			t.Setenv("RURU_ADB_ENDPOINTS", tc.endpoints)
+			t.Setenv("RURU_ADB_SERIAL", tc.serial)
 			if got := ADBDeviceConfigured(); got != tc.want {
 				t.Fatalf("ADBDeviceConfigured() = %v, want %v", got, tc.want)
 			}

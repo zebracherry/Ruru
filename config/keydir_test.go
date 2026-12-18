@@ -29,7 +29,7 @@ func TestDefaultKeyDirKeepsLegacyBaseDir(t *testing.T) {
 
 func TestKeyDirEnvWins(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("ARTEX_JWT_KEY_DIR", dir)
+	t.Setenv("RURU_JWT_KEY_DIR", dir)
 	if got := KeyDir(); got != dir {
 		t.Fatalf("KeyDir = %q, want %q", got, dir)
 	}

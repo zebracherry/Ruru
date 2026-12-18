@@ -1,8 +1,8 @@
 # Worker filesystem policy (Landlock)
 
-> Docker and Kubernetes enforcement requires [#1394](https://github.com/BaaRai/ARTEX/pull/1394).
+> Docker and Kubernetes enforcement requires [#1394](https://github.com/zebracherry/ruru/pull/1394).
 > Task requests, approval records and the management API also require
-> [#1506](https://github.com/BaaRai/ARTEX/pull/1506).
+> [#1506](https://github.com/zebracherry/ruru/pull/1506).
 > The [health report](#runner-health) distinguishes configured mode, host
 > capabilities and the base policy.
 
@@ -18,22 +18,22 @@ worker commands and their descendants, even after the parent exits. The
 
 The worker integration and health report share three prerequisites.
 
-1. [#1393](https://github.com/BaaRai/ARTEX/pull/1393) defines the policy model
+1. [#1393](https://github.com/zebracherry/ruru/pull/1393) defines the policy model
    (`Policy`, `Access`, `Rule`) and the worker allowlist (`WorkerPolicy`).
    A test table records the expected permissions for each path.
-2. [#1395](https://github.com/BaaRai/ARTEX/pull/1395) covers kernel enforcement
+2. [#1395](https://github.com/zebracherry/ruru/pull/1395) covers kernel enforcement
    (`Restrict`, `ABI`), ABI-specific rights and kernel regression tests.
-3. [#1396](https://github.com/BaaRai/ARTEX/pull/1396) groups the worker wrapper
-   (`artex-exec-wrap`) with its notices, tests and image packaging.
+3. [#1396](https://github.com/zebracherry/ruru/pull/1396) groups the worker wrapper
+   (`ruru-exec-wrap`) with its notices, tests and image packaging.
 
 After #1396, these changes can land in either order.
 
-- [#1394](https://github.com/BaaRai/ARTEX/pull/1394) covers runner configuration,
+- [#1394](https://github.com/zebracherry/ruru/pull/1394) covers runner configuration,
   Docker and Kubernetes, diagnostics, Helm and Compose.
-- [#1398](https://github.com/BaaRai/ARTEX/pull/1398) adds this guide and reports
+- [#1398](https://github.com/zebracherry/ruru/pull/1398) adds this guide and reports
   the configured mode, runner ABI and base permissions in [runner health](#runner-health).
 
-The panel integration in [#1506](https://github.com/BaaRai/ARTEX/pull/1506)
+The panel integration in [#1506](https://github.com/zebracherry/ruru/pull/1506)
 depends on #1394. It adds the task approval records, migrations and API.
 
 ## What is enforced
@@ -55,7 +55,7 @@ other tasks' workspaces out of the worker's mounts.
 | `/mnt/extra` (operator extra binds only) | yes | no | yes |
 | `/app/skills` (the image's bundled skills) | yes | no | yes |
 | `/etc`, `/proc`, `/sys`, `/dev`, `/run`, `/var` | yes | no | no |
-| `/usr/local/lib/artex-pycache` | yes | yes (pycache tmpfs subtrees) | inherited from `/usr`, so effectively yes: Docker mounts the subtrees `noexec`, a Kubernetes `emptyDir` does not |
+| `/usr/local/lib/ruru-pycache` | yes | yes (pycache tmpfs subtrees) | inherited from `/usr`, so effectively yes: Docker mounts the subtrees `noexec`, a Kubernetes `emptyDir` does not |
 | `/dev/null`, `/dev/zero`, `/dev/full`, `/dev/random`, `/dev/urandom`, `/dev/tty`, `/dev/ptmx`, `/dev/pts`, `/dev/kvm` | yes | yes | — |
 
 In the standard worker layout, the policy grants no access to `/data`, `/root`
@@ -69,7 +69,7 @@ bind also retains its policy grant for execution, subject to the mount and
 file permissions.
 
 This policy is fixed in code and cannot be extended by the command, its argv or
-the exec `Env`: `ARTEX_*` names are rejected by the exec request validator, and
+the exec `Env`: `RURU_*` names are rejected by the exec request validator, and
 the policy mode is a runner-owned command-line flag, not a variable the command
 can set.
 
@@ -111,7 +111,7 @@ Landlock is a Linux kernel feature. The wrapper needs ABI 1 or newer.
 
 | Kernel | Landlock ABI | What is used here |
 |---|---|---|
-| < 5.13 | none | no policy: the command runs unconfined and the wrapper says so on stderr. `ARTEX_LANDLOCK=required` fails closed instead (exit 126) |
+| < 5.13 | none | no policy: the command runs unconfined and the wrapper says so on stderr. `RURU_LANDLOCK=required` fails closed instead (exit 126) |
 | 5.13 – 5.18 | 1 | read/write/execute families |
 | 5.19 – 6.1 | 2 | ABI 1 + `REFER` (rename and link across directories) |
 | 6.2 – 6.6 | 3 | ABI 2 + `TRUNCATE` (see the truncation limitation below) |
@@ -138,7 +138,7 @@ Distribution defaults, assuming the distribution kernel has
 | WSL2 | Microsoft kernel | check `landlock_abi`; recent kernels support it |
 | gVisor (`runsc`) | virtualised | gVisor's Landlock support depends on its version (partial ABI 1 on current releases): `enforce` applies whatever the runtime accepts and runs the command unconfined with a warning if it refuses, `required` fails closed. `off` is the explicit choice on nodes where the warning is not wanted |
 | rootless Podman / Docker | host kernel | same as the host kernel |
-| Kubernetes with `ARTEX_KUBE_RUNTIME_CLASS=gvisor` | virtualised | same as gVisor; the worker pod, not the runner, decides |
+| Kubernetes with `RURU_KUBE_RUNTIME_CLASS=gvisor` | virtualised | same as gVisor; the worker pod, not the runner, decides |
 
 ## Runner health
 
@@ -165,7 +165,7 @@ the runner likewise says nothing conclusive about a remote worker. If the
 report can show the runner ABI and base paths with an empty mode. Setting
 the variable alone does not enable confinement on either backend.
 
-`ARTEX_LANDLOCK` on `artex-runner` (forwarded from `.env` by the compose files,
+`RURU_LANDLOCK` on `ruru-runner` (forwarded from `.env` by the compose files,
 and the `sandbox.landlock` value in the Helm chart) selects one of three modes:
 
 | Mode | On a kernel or runtime that can enforce | On one that cannot |
@@ -185,10 +185,10 @@ In `enforce` mode, the wrapper warns on stderr before continuing without
 Landlock. An unsupported kernel produces a warning like this one.
 
 ```
-artex-exec-wrap: WARNING: landlock policy not applied (landlock: not supported by this kernel (need Linux 5.13+ with CONFIG_SECURITY_LANDLOCK)); the command runs without filesystem confinement. Set ARTEX_LANDLOCK=required to fail closed instead.
+ruru-exec-wrap: WARNING: landlock policy not applied (landlock: not supported by this kernel (need Linux 5.13+ with CONFIG_SECURITY_LANDLOCK)); the command runs without filesystem confinement. Set RURU_LANDLOCK=required to fail closed instead.
 ```
 
-Set `ARTEX_LANDLOCK=required` if workers must refuse to run without Landlock.
+Set `RURU_LANDLOCK=required` if workers must refuse to run without Landlock.
 On Kubernetes, the refusal appears as a command failure with exit code 126
 and the wrapper's message. The runner can remain healthy.
 
@@ -215,7 +215,7 @@ server's policy.
 
 ## Extra paths, approval and audit
 
-Task approvals and audit records require [#1506](https://github.com/BaaRai/ARTEX/pull/1506).
+Task approvals and audit records require [#1506](https://github.com/zebracherry/ruru/pull/1506).
 
 The allowlist is fixed in the image; one task may need one more directory (a
 dataset mount, a tool's cache). Extra grants require an explicit approval
@@ -231,7 +231,7 @@ Base image rules can still use system symlinks such as `/bin`.
 **The manifest.** `landlock.WorkerPolicy().Manifest()` lists every path with the
 rights its own rule grants (`explicit`) and the rights it ends up with once the
 rules on its ancestors are unioned in (`effective`). The two differ where
-Landlock accumulates: `/usr/local/lib/artex-pycache` grants read+write, but it is
+Landlock accumulates: `/usr/local/lib/ruru-pycache` grants read+write, but it is
 effectively read+write+execute because `/usr` above it grants execute.
 The manifest describes policy rights. Mount options and file permissions
 can further restrict access.
@@ -291,7 +291,7 @@ digest, closed-judge answers, fallback flag) are kept separately. The
 it. This is not an event history. A pending request grants no rights. Neither
 view establishes that a particular worker successfully applied a policy.
 
-**Configuration.** `ARTEX_LANDLOCK` selects the [mode](#modes). Approvals
+**Configuration.** `RURU_LANDLOCK` selects the [mode](#modes). Approvals
 are scoped to a task. Automatic path review reuses the LLM fallback judge
 configuration (`GET /api/intercept/judge`, `PUT /api/intercept/judge`): an
 enabled judge running in closed mode asks its fixed questions and every
@@ -310,28 +310,28 @@ pending request for an operator.
 
 These rollout steps apply to Docker and Kubernetes releases that include #1394.
 
-**Panel upgrades with [#1506](https://github.com/BaaRai/ARTEX/pull/1506).**
+**Panel upgrades with [#1506](https://github.com/zebracherry/ruru/pull/1506).**
 [Back up the database and key directory](OPS.md#3-backup-and-restore)
 before upgrading. The panel applies the migrations included in #1506 on startup.
 A panel without those migrations will refuse to start against the upgraded
 database. The runner changes in #1394 alone require no database migration.
 
-The policy lives in the `artex-exec-wrap` binary that ships in `artex-worker`,
-and the mode is read by `artex-runner`. A change of mode replaces the affected
+The policy lives in the `ruru-exec-wrap` binary that ships in `ruru-worker`,
+and the mode is read by `ruru-runner`. A change of mode replaces the affected
 tasks' workers at their next command on both backends: each worker records the
 mode it was created with (a Docker label, a Kubernetes annotation), and the
 runner replaces a worker created under a different mode, because its background
 processes and interactive tmux sessions were started under the old policy.
 `/workspace` is the volume and survives.
 
-1. Update `artex-worker`, `artex-runner` and `artex-egress-proxy` together as
+1. Update `ruru-worker`, `ruru-runner` and `ruru-egress-proxy` together as
    described in [SANDBOX.md](SANDBOX.md). For releases with #1506, update
-   the panel (`artex`) in the same rollout.
+   the panel (`ruru`) in the same rollout.
    For GHCR installations, merge the release's `docker-compose.ghcr.yml`
-   into your local copy so the runner receives `ARTEX_LANDLOCK` from `.env`.
+   into your local copy so the runner receives `RURU_LANDLOCK` from `.env`.
    Pulling new images alone leaves the old Compose settings in place.
    On Kubernetes, upgrade the Helm release in the same
-   step: the chart's admission policy allows the worker's `artex.landlock`
+   step: the chart's admission policy allows the worker's `ruru.landlock`
    annotation, and a new runner against the previous chart would have its worker
    pods rejected by the API server.
 2. Existing workers are replaced automatically at their task's next command: a
@@ -352,9 +352,9 @@ restore the pre-upgrade dump into an empty database before starting it.
 Changes made after the backup will be absent from the restored database.
 
 **Runner rollback.** A runner that predates this feature neither writes nor updates the
-worker's mode marker (Docker label `artex.landlock`, Kubernetes annotation
-`artex.landlock`), and it starts commands without the policy flag, so the worker
-runs them unconfined. If you roll `artex-runner` back and later upgrade again, a
+worker's mode marker (Docker label `ruru.landlock`, Kubernetes annotation
+`ruru.landlock`), and it starts commands without the policy flag, so the worker
+runs them unconfined. If you roll `ruru-runner` back and later upgrade again, a
 marked worker the old runner kept running still shows its original mode: replace
 that task's worker before relying on the stricter policy for sessions it holds.
 Workers the old runner created from scratch carry no marker and are replaced
@@ -366,27 +366,27 @@ the flag with exit 2, which is why those workers are replaced on first use).
 ## Testing
 
 Run the kernel checks on **Linux**. Go excludes the Linux-only tests on other
-platforms, even with `ARTEX_LANDLOCK_TEST=1`. The policy test needs an
+platforms, even with `RURU_LANDLOCK_TEST=1`. The policy test needs an
 executable temporary directory. The wrapper tests also need a writable,
 executable `/tmp` and writable `/dev/shm` and `/var/tmp`.
 
 ```bash
-go test ./landlock ./cmd/artex-exec-wrap ./sandbox
-ARTEX_LANDLOCK_TEST=1 go test -count=1 -v ./landlock ./cmd/artex-exec-wrap
+go test ./landlock ./cmd/ruru-exec-wrap ./sandbox
+RURU_LANDLOCK_TEST=1 go test -count=1 -v ./landlock ./cmd/ruru-exec-wrap
 ```
 
 The second run treats unavailable Landlock support and missing wrapper
 fixtures as failures. Check the verbose results for the individual tests.
 
-The Docker checks below require [#1394](https://github.com/BaaRai/ARTEX/pull/1394).
+The Docker checks below require [#1394](https://github.com/zebracherry/ruru/pull/1394).
 Without it, the test filter matches no tests. Use a Linux Docker host with the Docker CLI and
-`artex-worker:local` and `artex-egress-proxy:local` images from this checkout.
+`ruru-worker:local` and `ruru-egress-proxy:local` images from this checkout.
 Run both tests and confirm each reports `PASS`. The first checks the worker
 policy. The second checks `enforce`, `required` and `off` when Landlock is
 unavailable and skips if the Docker CLI is missing.
 
 ```bash
-ARTEX_SANDBOX_DOCKER_TEST=1 go test -count=1 -v ./sandbox -run '^(TestDockerSandboxLandlockPolicy|TestDockerLandlockModesOnUnsupportedKernel)$'
+RURU_SANDBOX_DOCKER_TEST=1 go test -count=1 -v ./sandbox -run '^(TestDockerSandboxLandlockPolicy|TestDockerLandlockModesOnUnsupportedKernel)$'
 ```
 
 The `sandbox/docker_e2e_test.go` containment test also covers Python bytecode
@@ -401,7 +401,7 @@ the read-only CA mount separately. The containment test mounts neither.
   TCP rules (ABI 4) are not used, so a command can still open sockets that the
   proxy allows.
 - **Device ioctls** (ABI 5) are not restricted; `/dev/kvm` is only handed to a
-  worker when an operator enables `ARTEX_WORKER_KVM`.
+  worker when an operator enables `RURU_WORKER_KVM`.
 - **Arbitrary code execution inside the policy.** A command can still run
   anything in `/workspace`, write there and consume the egress the task scope
   approved. This is a boundary on implicit authority, not a proof of safety.
@@ -409,7 +409,7 @@ the read-only CA mount separately. The containment test mounts neither.
   a binary created with `memfd_create` and started with `fexecve` is not refused
   by the execute rule. It buys nothing: the new program still inherits the
   domain and can reach no path outside the policy.
-- **`ARTEX_SANDBOX=off`.** In that degraded mode commands run on the panel and
+- **`RURU_SANDBOX=off`.** In that degraded mode commands run on the panel and
   no worker policy exists.
 - **Stateful MCP containers.** They are separate containers with their own
   mounts, started without the policy flag, and are not covered by this policy.

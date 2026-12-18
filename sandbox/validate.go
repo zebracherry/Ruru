@@ -82,13 +82,13 @@ func ValidateTaskID(id string) error {
 }
 
 // IsForbiddenEnvName reports whether name matches any forbidden secret/cloud/DB pattern
-// pinned in CONTRACT.md §3: ARTEX_*, *_KEY, *_TOKEN, *_PASSWORD, *_SECRET, PG*, AWS_*, GCP_*, AZURE_*.
+// pinned in CONTRACT.md §3: RURU_*, *_KEY, *_TOKEN, *_PASSWORD, *_SECRET, PG*, AWS_*, GCP_*, AZURE_*.
 func IsForbiddenEnvName(name string) bool {
 	u := toUpperFast(strings.TrimSpace(name))
 	if u == "" {
 		return true
 	}
-	if strings.HasPrefix(u, "ARTEX_") || strings.HasPrefix(u, "PG") ||
+	if strings.HasPrefix(u, "RURU_") || strings.HasPrefix(u, "PG") ||
 		strings.HasPrefix(u, "AWS_") || strings.HasPrefix(u, "GCP_") || strings.HasPrefix(u, "AZURE_") {
 		return true
 	}
@@ -231,8 +231,8 @@ func ValidateExecRequest(req *ExecRequest) error {
 		if err != nil {
 			return fmt.Errorf("%w: deny_rules could not be serialized: %v", ErrBadRequest, err)
 		}
-		if n := len("ARTEX_DENY_RULES=") + len(raw); n > MaxDenyEnvBytes {
-			return fmt.Errorf("%w: deny_rules serialize to %d bytes; ARTEX_DENY_RULES must stay below %d bytes (Linux MAX_ARG_STRLEN)", ErrBadRequest, n, MaxDenyEnvBytes)
+		if n := len("RURU_DENY_RULES=") + len(raw); n > MaxDenyEnvBytes {
+			return fmt.Errorf("%w: deny_rules serialize to %d bytes; RURU_DENY_RULES must stay below %d bytes (Linux MAX_ARG_STRLEN)", ErrBadRequest, n, MaxDenyEnvBytes)
 		}
 	}
 	if err := validateCapture(req.Capture); err != nil {

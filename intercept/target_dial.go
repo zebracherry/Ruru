@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/db"
 )
 
 // The HTTP clients the platform owns (WebFetch and the custom http tool)
@@ -90,7 +90,7 @@ func pinnedDial(ctx context.Context, toolName string, scoped bool, network, addr
 	return scope.Interceptor.dialTargetVia(ctx, scope, toolName, network, addr, at, dial)
 }
 
-// PinnedDialerDirect is PinnedDialer for a connection ARTEX opens itself to a
+// PinnedDialerDirect is PinnedDialer for a connection RURU opens itself to a
 // named hop, such as a custom HTTP tool's own proxy. The hop is not behind the
 // proxy: under a pin, a grant or a stored exemption the dial is checked and
 // opened on the addresses the decision compared, so a pin for its name cannot
@@ -105,7 +105,7 @@ func PinnedDialerDirect(toolName string) func(ctx context.Context, network, addr
 }
 
 // PinnedDialerDirectAt is PinnedDialerDirect for a named hop that another
-// layer resolved first: in ARTEX_SANDBOX=required the task's egress policy
+// layer resolved first: in RURU_SANDBOX=required the task's egress policy
 // resolves the name of a custom HTTP tool's own proxy and allows one address,
 // at (that IP and the port of addr). The gate decides on addr, the name, as
 // PinnedDialerDirect does, and the connection is opened to at and nowhere
@@ -171,7 +171,7 @@ func (i *Interceptor) dialTargetVia(ctx context.Context, scope TargetScope, tool
 		return nil, &dialError{code: res.Code, target: addr, reason: res.Reason}
 	}
 	// If the sandbox egress policy already resolved and validated this exact
-	// address for a real hostname (ARTEX_SANDBOX=required mode: see
+	// address for a real hostname (RURU_SANDBOX=required mode: see
 	// agent/sandbox.go and WithSandboxIdentity), check and pin this
 	// connection on that hostname instead of the literal address it is
 	// made to. Without this, a sandboxed connection is identified only by
@@ -336,7 +336,7 @@ type dialError struct {
 }
 
 func (e *dialError) Error() string {
-	msg := "[ARTEX platform control, not target defense] " + e.code + ": the connection to " + e.target + " was not opened: " + e.reason + "."
+	msg := "[RURU platform control, not target defense] " + e.code + ": the connection to " + e.target + " was not opened: " + e.reason + "."
 	if e.code == TargetApprovalPending {
 		msg += " An approval was requested. Retry the same call after the approval."
 	}

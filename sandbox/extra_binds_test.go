@@ -59,13 +59,13 @@ func TestNormalizeExtraBindRejections(t *testing.T) {
 		{"container /workspace exact", "/srv/x:/workspace"},
 		{"container under /workspace", "/srv/x:/workspace/kb"},
 		{"container /usr/local/bin", "/srv/x:/usr/local/bin"},
-		{"container under /usr/local/bin", "/srv/x:/usr/local/bin/artex-exec-wrap"},
+		{"container under /usr/local/bin", "/srv/x:/usr/local/bin/ruru-exec-wrap"},
 		{"container /etc", "/srv/x:/etc"},
 		{"container /bin", "/srv/x:/bin"},
 		{"container /sbin", "/srv/x:/sbin"},
 		{"container /usr/bin", "/srv/x:/usr/bin"},
 		{"container /lib", "/srv/x:/lib"},
-		{"container pycache", "/srv/x:/usr/local/lib/artex-pycache"},
+		{"container pycache", "/srv/x:/usr/local/lib/ruru-pycache"},
 		{"container /tmp", "/srv/x:/tmp"},
 		{"container /home/exec", "/srv/x:/home/exec"},
 		{"container outside dedicated prefix", "/srv/x:/opt/kb"},
@@ -264,7 +264,7 @@ func TestExtraBindSymlinkEscapesRootRefused(t *testing.T) {
 func TestExtraBindSymlinkIntoRefusedRootRefused(t *testing.T) {
 	root := t.TempDir()
 	skipIfUnderRefused(t, root)
-	// Pretend ARTEX keys live under the root; add them to the refused set.
+	// Pretend RURU keys live under the root; add them to the refused set.
 	keys := filepath.Join(root, "keys")
 	if err := os.Mkdir(keys, 0o755); err != nil {
 		t.Fatal(err)

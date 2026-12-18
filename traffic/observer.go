@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"net/http"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/traffic/rewrite"
 )
 
 // maxObservedBody is how much of each decoded body an observer is handed.

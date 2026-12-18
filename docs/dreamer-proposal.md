@@ -1,6 +1,6 @@
 # Proposal: Dreamer for background memory consolidation
 
-Discussion: [issue #1254](https://github.com/BaaRai/ARTEX/issues/1254).
+Discussion: [issue #1254](https://github.com/zebracherry/ruru/issues/1254).
 
 > This document records the original display-only proposal for #1255.
 > See [current Dreamer behavior](dreamer-background.md) for automatic additions

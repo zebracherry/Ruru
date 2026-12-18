@@ -1,4 +1,4 @@
-// Package db is the PostgreSQL data source for ARTEX (replacing the old graph
+// Package db is the PostgreSQL data source for RURU (replacing the old graph
 // single-file SQLite). It opens the connection, applies the schema, and seeds
 // the built-in agents and variable catalog.
 //
@@ -25,7 +25,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/config"
+	"github.com/zebracherry/ruru/config"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	_ "github.com/jackc/pgx/v5/stdlib" // pgx database/sql driver ("pgx")
@@ -103,23 +103,23 @@ func coordinateWithSchemaMigration(tx *sql.Tx) error {
 }
 
 // DSN resolves the PostgreSQL connection string and reports where it came from.
-// Precedence: env ARTEX_PG_DSN > ARTEX_PG_HOST/USER/PASSWORD/DBNAME > config
+// Precedence: env RURU_PG_DSN > RURU_PG_HOST/USER/PASSWORD/DBNAME > config
 // file (config.json). There is no built-in default — it errors if no source
 // is configured.
 func DSN() (dsn, source string, err error) {
 	return config.PostgresDSN()
 }
 
-// SuffixTestDatabase rewrites the ARTEX_PG_DSN environment variable so its
-// database name carries the given suffix (artex -> artex_agent). Called from
+// SuffixTestDatabase rewrites the RURU_PG_DSN environment variable so its
+// database name carries the given suffix (ruru -> ruru_agent). Called from
 // package TestMain functions so every go test package runs against its own
 // database: parallel package processes then cannot contend on the same tables
-// (the under-load deadlock family, #80). No-op when ARTEX_PG_DSN is unset —
+// (the under-load deadlock family, #80). No-op when RURU_PG_DSN is unset —
 // config-file and production paths are untouched. Open creates the suffixed
 // database automatically (ensureDatabase) and builds its schema only on the
 // first Open of the process.
 func SuffixTestDatabase(suffix string) {
-	v := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN"))
+	v := strings.TrimSpace(os.Getenv("RURU_PG_DSN"))
 	if v == "" {
 		return
 	}
@@ -129,7 +129,7 @@ func SuffixTestDatabase(suffix string) {
 	}
 	u.Path = "/" + strings.TrimPrefix(u.Path, "/") + "_" + suffix
 	suffixedTestDSN = u.String()
-	_ = os.Setenv("ARTEX_PG_DSN", suffixedTestDSN)
+	_ = os.Setenv("RURU_PG_DSN", suffixedTestDSN)
 }
 
 var (

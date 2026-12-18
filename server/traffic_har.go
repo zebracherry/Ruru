@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/zebracherry/ruru/traffic"
 )
 
 func parseTrafficTime(q url.Values, name string) (*int64, error) {
@@ -89,7 +89,7 @@ func (s *Server) importTrafficHAR(w http.ResponseWriter, r *http.Request) {
 
 // exportTrafficHAR exports recorded traffic matching the query filters as an
 // application/json HAR 1.2 document in stable chronological order. Entry and
-// total-byte caps are enforced and reported via both X-ARTEX-HAR-* headers and
+// total-byte caps are enforced and reported via both X-RURU-HAR-* headers and
 // HAR 1.2 custom fields (_truncated, _truncatedReason, _totalMatched).
 func (s *Server) exportTrafficHAR(w http.ResponseWriter, r *http.Request) {
 	tr := s.m.Traffic()
@@ -121,12 +121,12 @@ func (s *Server) exportTrafficHAR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="artex-traffic.har"`)
-	w.Header().Set("X-ARTEX-HAR-Truncated", strconv.FormatBool(meta.Truncated))
-	w.Header().Set("X-ARTEX-HAR-Exported", strconv.Itoa(meta.Exported))
-	w.Header().Set("X-ARTEX-HAR-Matched", strconv.Itoa(meta.TotalMatched))
+	w.Header().Set("Content-Disposition", `attachment; filename="ruru-traffic.har"`)
+	w.Header().Set("X-RURU-HAR-Truncated", strconv.FormatBool(meta.Truncated))
+	w.Header().Set("X-RURU-HAR-Exported", strconv.Itoa(meta.Exported))
+	w.Header().Set("X-RURU-HAR-Matched", strconv.Itoa(meta.TotalMatched))
 	if meta.Truncated {
-		w.Header().Set("X-ARTEX-HAR-Truncated-Reason", meta.TruncatedReason)
+		w.Header().Set("X-RURU-HAR-Truncated-Reason", meta.TruncatedReason)
 	}
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(payload)

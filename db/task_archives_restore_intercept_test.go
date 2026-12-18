@@ -102,10 +102,10 @@ var (
 func restoreInterceptRowsFakeErr(t *testing.T, state *restoreInterceptFakeState, archived string) ([]string, error) {
 	t.Helper()
 	registerRestoreInterceptFakeOnce.Do(func() {
-		sql.Register("artex_test_restore_intercept", restoreInterceptFake)
+		sql.Register("ruru_test_restore_intercept", restoreInterceptFake)
 	})
 	restoreInterceptFake.state = state
-	raw, err := sql.Open("artex_test_restore_intercept", "")
+	raw, err := sql.Open("ruru_test_restore_intercept", "")
 	if err != nil {
 		t.Fatal(err)
 	}

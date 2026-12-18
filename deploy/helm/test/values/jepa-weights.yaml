@@ -5,11 +5,11 @@
 # download must reach neither.
 images:
   tag: "0.8.0"
-existingSecret: artex-secrets
+existingSecret: ruru-secrets
 jepa:
   enabled: true
   weights:
-    url: https://weights.example.com/artex-jepa-base.safetensors
+    url: https://weights.example.com/ruru-jepa-base.safetensors
     sha256: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 sandbox:
   clusterCIDRs: ["10.42.0.0/16", "10.43.0.0/16", "172.18.0.0/16", "fd00:10:42::/56"]

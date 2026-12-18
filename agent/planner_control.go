@@ -11,7 +11,7 @@ import (
 // the planner still gets the control state (goals, queue, frontier counts,
 // findings, gate constants, leases), while historical graph lists are requested
 // on demand through the existing read tools.
-const PlannerCompactViewEnv = "ARTEX_PLANNER_COMPACT_VIEW"
+const PlannerCompactViewEnv = "RURU_PLANNER_COMPACT_VIEW"
 
 // plannerCompactViewLeadSuffix tells the planner why some fields are absent so
 // the missing lists are not read as an empty graph.

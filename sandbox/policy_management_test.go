@@ -16,8 +16,8 @@ import (
 
 // These addresses are synthetic fixtures. No test dials a management network.
 func TestManagementNetworksOverrideTaskScope(t *testing.T) {
-	t.Setenv("ARTEX_LLM_PRIVATE_ENDPOINTS", "100.64.0.42:443")
-	t.Setenv("ARTEX_NOTIFY_PRIVATE_ENDPOINTS", "100.64.0.42:443")
+	t.Setenv("RURU_LLM_PRIVATE_ENDPOINTS", "100.64.0.42:443")
+	t.Setenv("RURU_NOTIFY_PRIVATE_ENDPOINTS", "100.64.0.42:443")
 	for _, cidrs := range [][]string{
 		{"0.0.0.0/0", "::/0"},
 		{"100.64.0.42/32", "fd7a:115c:a1e0::42/128"},
@@ -95,7 +95,7 @@ func TestManagementNetworksReachBothRunnerBackends(t *testing.T) {
 	}
 	kf, srv := newFakeKubeAPI(t)
 	k := newTestKubeBackend(t, kf, srv, func(c *KubeConfig) { c.ClusterCIDRs = []string{"10.42.0.0/16"} })
-	for name, raw := range map[string]string{"docker": f.envValue("ARTEX_NEVER_CIDRS"), "kubernetes": k.neverList()} {
+	for name, raw := range map[string]string{"docker": f.envValue("RURU_NEVER_CIDRS"), "kubernetes": k.neverList()} {
 		for _, want := range []string{"100.64.0.0/10", "fd7a:115c:a1e0::/48", "2002:6440::/26"} {
 			if !slices.Contains(ParseCSV(raw), want) {
 				t.Errorf("%s never-list lacks %s", name, want)

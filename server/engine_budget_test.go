@@ -10,9 +10,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	pgdb "github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmrec"
+	"github.com/zebracherry/ruru/agent"
+	pgdb "github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/llmrec"
 	"github.com/Autumn-27/norma/llm"
 )
 
@@ -29,7 +29,7 @@ func testBudgetLedger(t *testing.T, e *Engine, id string) *agent.BudgetLedger {
 // stopped, no claim blocked, contexts untouched, every tool call let through);
 // a task budget flips the same decisions once the task cannot afford a worker.
 func TestEngineBudgetPassthroughAndGate(t *testing.T) {
-	for _, k := range []string{"ARTEX_TASK_BUDGET_TOKENS", "ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
+	for _, k := range []string{"RURU_TASK_BUDGET_TOKENS", "RURU_TASK_BUDGET_TURNS", "RURU_INTENT_BUDGET_TOKENS", "RURU_INTENT_BUDGET_TURNS"} {
 		t.Setenv(k, "")
 	}
 	ctx, task := context.Background(), &Task{ID: "7"}
@@ -44,7 +44,7 @@ func TestEngineBudgetPassthroughAndGate(t *testing.T) {
 		t.Fatal("no budget: a tool call was refused")
 	}
 
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")
+	t.Setenv("RURU_TASK_BUDGET_TOKENS", "100000")
 	e = NewEngine(nil)
 	_, meter = budgetIntent(ctx, testBudgetLedger(t, e, task.ID))
 	meter.Record(llm.Usage{InputTokens: 60_000}) // remaining 40k < default worker estimate 50k
@@ -62,10 +62,10 @@ func TestEngineBudgetPassthroughAndGate(t *testing.T) {
 }
 
 func TestBudgetRestoreFailureBlocksWithoutCaching(t *testing.T) {
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")
-	t.Setenv("ARTEX_TASK_BUDGET_TURNS", "")
-	t.Setenv("ARTEX_INTENT_BUDGET_TOKENS", "")
-	t.Setenv("ARTEX_INTENT_BUDGET_TURNS", "")
+	t.Setenv("RURU_TASK_BUDGET_TOKENS", "100000")
+	t.Setenv("RURU_TASK_BUDGET_TURNS", "")
+	t.Setenv("RURU_INTENT_BUDGET_TOKENS", "")
+	t.Setenv("RURU_INTENT_BUDGET_TURNS", "")
 	closed, err := sql.Open("pgx", "")
 	if err != nil {
 		t.Fatal(err)
@@ -113,10 +113,10 @@ func TestBudgetRestoreFailureBlocksWithoutCaching(t *testing.T) {
 // A finished run that settled with the budget wrap-up must not gate its revive:
 // after resetSettledRun the task plans and claims again, with a fresh ledger.
 func TestResetSettledRunRestartsBudget(t *testing.T) {
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")
-	t.Setenv("ARTEX_TASK_BUDGET_TURNS", "")
-	t.Setenv("ARTEX_INTENT_BUDGET_TOKENS", "")
-	t.Setenv("ARTEX_INTENT_BUDGET_TURNS", "")
+	t.Setenv("RURU_TASK_BUDGET_TOKENS", "100000")
+	t.Setenv("RURU_TASK_BUDGET_TURNS", "")
+	t.Setenv("RURU_INTENT_BUDGET_TOKENS", "")
+	t.Setenv("RURU_INTENT_BUDGET_TURNS", "")
 	ctx, task := context.Background(), &Task{ID: "9"}
 	e := NewEngine(nil)
 	e.settling.Store(task.ID, true)
@@ -140,10 +140,10 @@ func TestResetSettledRunRestartsBudget(t *testing.T) {
 // back. A restore that lands on the wrap-up reserve leaves only that reserve,
 // and the worker estimate starts from the defaults.
 func TestResetSettledRunReseedsBudgetFromUsage(t *testing.T) {
-	for _, k := range []string{"ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
+	for _, k := range []string{"RURU_TASK_BUDGET_TURNS", "RURU_INTENT_BUDGET_TOKENS", "RURU_INTENT_BUDGET_TURNS"} {
 		t.Setenv(k, "")
 	}
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "100000")
+	t.Setenv("RURU_TASK_BUDGET_TOKENS", "100000")
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
 		pgdb.SkipPGUnavailable(t, err)
@@ -200,10 +200,10 @@ func TestResetSettledRunReseedsBudgetFromUsage(t *testing.T) {
 // plus wrap-up reserve must cancel any in-flight exec and skip the final
 // planner round during settleTask (0 additional LLM calls).
 func TestHardExhaustedBudgetSkipsFinalPlannerRound(t *testing.T) {
-	for _, k := range []string{"ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
+	for _, k := range []string{"RURU_TASK_BUDGET_TURNS", "RURU_INTENT_BUDGET_TOKENS", "RURU_INTENT_BUDGET_TURNS"} {
 		t.Setenv(k, "")
 	}
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "250000")
+	t.Setenv("RURU_TASK_BUDGET_TOKENS", "250000")
 	e := NewEngine(nil)
 	plannerCalls := 0
 	e.SetAuthoritativeAgentResolver(func(*Task) (*agent.Planner, *agent.Worker) {
@@ -289,10 +289,10 @@ func TestDeadlineSettleHonorsHardBudget(t *testing.T) {
 // the next worker's estimate, so it stops before starting a planner round whose
 // cost would leave too little budget to dispatch any worker.
 func TestBudgetStopReservesPlannerRoundCost(t *testing.T) {
-	t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "250000")
-	t.Setenv("ARTEX_TASK_BUDGET_TURNS", "150")
-	t.Setenv("ARTEX_INTENT_BUDGET_TOKENS", "30000")
-	t.Setenv("ARTEX_INTENT_BUDGET_TURNS", "10")
+	t.Setenv("RURU_TASK_BUDGET_TOKENS", "250000")
+	t.Setenv("RURU_TASK_BUDGET_TURNS", "150")
+	t.Setenv("RURU_INTENT_BUDGET_TOKENS", "30000")
+	t.Setenv("RURU_INTENT_BUDGET_TURNS", "10")
 
 	e := NewEngine(nil)
 	task := &Task{ID: "706"}
@@ -342,7 +342,7 @@ func TestReviveGuardsPreventTimeoutSettlingAndBudgetLoops(t *testing.T) {
 	}
 
 	t.Run("agent revival refuses timed-out task even without token budget", func(t *testing.T) {
-		for _, k := range []string{"ARTEX_TASK_BUDGET_TOKENS", "ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
+		for _, k := range []string{"RURU_TASK_BUDGET_TOKENS", "RURU_TASK_BUDGET_TURNS", "RURU_INTENT_BUDGET_TOKENS", "RURU_INTENT_BUDGET_TURNS"} {
 			t.Setenv(k, "")
 		}
 		task := &Task{ID: "101", Status: "timeout"}
@@ -357,7 +357,7 @@ func TestReviveGuardsPreventTimeoutSettlingAndBudgetLoops(t *testing.T) {
 	})
 
 	t.Run("admission refuses while in-flight settlement is active", func(t *testing.T) {
-		for _, k := range []string{"ARTEX_TASK_BUDGET_TOKENS", "ARTEX_TASK_BUDGET_TURNS", "ARTEX_INTENT_BUDGET_TOKENS", "ARTEX_INTENT_BUDGET_TURNS"} {
+		for _, k := range []string{"RURU_TASK_BUDGET_TOKENS", "RURU_TASK_BUDGET_TURNS", "RURU_INTENT_BUDGET_TOKENS", "RURU_INTENT_BUDGET_TURNS"} {
 			t.Setenv(k, "")
 		}
 		task := &Task{ID: "102", Status: "running"}
@@ -375,10 +375,10 @@ func TestReviveGuardsPreventTimeoutSettlingAndBudgetLoops(t *testing.T) {
 	})
 
 	t.Run("terminal task with exhausted budget cannot be revived", func(t *testing.T) {
-		t.Setenv("ARTEX_TASK_BUDGET_TOKENS", "250000")
-		t.Setenv("ARTEX_TASK_BUDGET_TURNS", "")
-		t.Setenv("ARTEX_INTENT_BUDGET_TOKENS", "30000")
-		t.Setenv("ARTEX_INTENT_BUDGET_TURNS", "")
+		t.Setenv("RURU_TASK_BUDGET_TOKENS", "250000")
+		t.Setenv("RURU_TASK_BUDGET_TURNS", "")
+		t.Setenv("RURU_INTENT_BUDGET_TOKENS", "30000")
+		t.Setenv("RURU_INTENT_BUDGET_TURNS", "")
 		for _, status := range []string{"timeout", "done"} {
 			task := &Task{ID: "103", Status: status}
 			s := newTestServer(task)

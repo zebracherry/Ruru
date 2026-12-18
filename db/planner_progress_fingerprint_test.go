@@ -52,10 +52,10 @@ func TestPlanningSnapshotFingerprintIsSHA256(t *testing.T) {
 	// The SQL hash expression must agree with Go's SHA-256, so the stored
 	// digest really is sha256 over the aggregated input, not another hash.
 	var sqlDigest string
-	if err := d.QueryRow(`SELECT encode(sha256(convert_to($1,'UTF8')),'hex')`, "artex-fips-fixture").Scan(&sqlDigest); err != nil {
+	if err := d.QueryRow(`SELECT encode(sha256(convert_to($1,'UTF8')),'hex')`, "ruru-fips-fixture").Scan(&sqlDigest); err != nil {
 		t.Fatal(err)
 	}
-	sum := sha256.Sum256([]byte("artex-fips-fixture"))
+	sum := sha256.Sum256([]byte("ruru-fips-fixture"))
 	if sqlDigest != hex.EncodeToString(sum[:]) {
 		t.Fatalf("SQL sha256 %s != Go sha256 %s", sqlDigest, hex.EncodeToString(sum[:]))
 	}

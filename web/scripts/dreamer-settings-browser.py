@@ -1,4 +1,4 @@
-"""Run against a static build at ARTEX_TEST_URL. All HTTP APIs use fixtures."""
+"""Run against a static build at RURU_TEST_URL. All HTTP APIs use fixtures."""
 import json
 import os
 import re
@@ -12,7 +12,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(channel='chromium', headless=True, args=['--no-sandbox'])
     for width in [375, 1440]:
         context = browser.new_context(viewport={'width': width, 'height': 900})
-        context.add_init_script("localStorage.setItem('artex_token','x.eyJzdWIiOiJmaXh0dXJlIn0.x');localStorage.setItem('artex.locale','en')")
+        context.add_init_script("localStorage.setItem('ruru_token','x.eyJzdWIiOiJmaXh0dXJlIn0.x');localStorage.setItem('ruru.locale','en')")
         replies, writes, pending, errors = [503], [], [], []
 
         def mock(route):
@@ -50,7 +50,7 @@ with sync_playwright() as p:
         context.route('**/api/**', mock)
         page = context.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
-        detail = os.environ.get('ARTEX_TEST_URL', 'http://127.0.0.1:18956') + '/function/tasks/detail/?id=1&tab='
+        detail = os.environ.get('RURU_TEST_URL', 'http://127.0.0.1:18956') + '/function/tasks/detail/?id=1&tab='
         page.goto(detail + 'dreamer', wait_until='domcontentloaded')
         panel = page.get_by_test_id('dreamer-settings')
         toggle = panel.get_by_role('switch', name='Enable Dreamer for this task')
@@ -141,5 +141,5 @@ with sync_playwright() as p:
         results.append({'width': width, 'passed': True, 'checks': 'settings, save recovery, revisions, task switch, graph status, layout'})
         context.close()
     browser.close()
-Path(os.environ.get('ARTEX_TEST_RESULTS', 'dreamer-settings-browser-results.json')).write_text(json.dumps(results, indent=2))
+Path(os.environ.get('RURU_TEST_RESULTS', 'dreamer-settings-browser-results.json')).write_text(json.dumps(results, indent=2))
 print(json.dumps(results))

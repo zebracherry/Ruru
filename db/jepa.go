@@ -6,7 +6,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/Autumn-27/artex/jepa"
+	"github.com/zebracherry/ruru/jepa"
 )
 
 // MaxJepaSurprises is the most rows the surprise ledger of one task holds.

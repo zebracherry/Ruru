@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/zebracherry/ruru/db"
+	"github.com/zebracherry/ruru/traffic"
 )
 
 func TestRecoverHostDeleteStagesRejectsUnknownArchiveID(t *testing.T) {

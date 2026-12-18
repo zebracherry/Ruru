@@ -172,7 +172,7 @@ const teamsCardBudget = 24 * 1024
 // Markdown. So finding text (titles, summaries, assets: target and model
 // output) is shown as written and cannot form a link, bold text that passes for
 // a field label, or a list. It is also single-lined, as in Slack, so a digest
-// cannot show forged entries. Links come only from ARTEX's own link-back
+// cannot show forged entries. Links come only from RURU's own link-back
 // setting and are buttons, never text.
 func teamsCard(m Message) (map[string]any, int) {
 	lim := m.limits()

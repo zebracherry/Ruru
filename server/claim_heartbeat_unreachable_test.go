@@ -10,8 +10,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/db"
 )
 
 // unreachableConnector fails every connection attempt, like a database the

@@ -2273,7 +2273,7 @@ const hookRefusalsMax = 200
 // harness-owned hook_refused metadata marker and detail starting with prefix,
 // the first line of what follows it, newest first. Requiring the metadata
 // marker binds the lookup to real PreToolUse refusals even when
-// ARTEX_UNTRUSTED_BOUNDARY=0 disables output framing on failed tool commands.
+// RURU_UNTRUSTED_BOUNDARY=0 disables output framing on failed tool commands.
 func (s *ExplorationStore) HookRefusals(nodeID int64, prefix string) ([]string, error) {
 	if nodeID <= 0 || prefix == "" {
 		return nil, nil

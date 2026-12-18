@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/llmpolicy"
+	"github.com/zebracherry/ruru/agent"
+	"github.com/zebracherry/ruru/llmpolicy"
 )
 
 // previewLLMPolicy resolves draft settings without credentials, database access,

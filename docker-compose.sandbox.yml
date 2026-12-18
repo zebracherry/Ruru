@@ -1,4 +1,4 @@
-# ARTEX sandbox compatibility overlay.
+# RURU sandbox compatibility overlay.
 #
 # Since 0.7.1 the runner, worker and egress proxy are part of
 # docker-compose.yml and docker-compose.ghcr.yml, so a plain
@@ -7,14 +7,14 @@
 # it is no longer required.
 #
 # Security boundary:
-# - artex (panel): holds DB credentials, keys, LLM keys; never mounts docker.sock;
-#   routes every agent execution to artex-runner over internal runner-net.
-# - artex-runner: ONLY service mounting /var/run/docker.sock; listens on :8789 on
-#   runner-net only; requires Authorization: Bearer $ARTEX_RUNNER_TOKEN.
-# - artex-worker / artex-egress-proxy: built via compose, instantiated per task by
-#   artex-runner on an isolated internal: true network artex-task-<id>.
+# - ruru (panel): holds DB credentials, keys, LLM keys; never mounts docker.sock;
+#   routes every agent execution to ruru-runner over internal runner-net.
+# - ruru-runner: ONLY service mounting /var/run/docker.sock; listens on :8789 on
+#   runner-net only; requires Authorization: Bearer $RURU_RUNNER_TOKEN.
+# - ruru-worker / ruru-egress-proxy: built via compose, instantiated per task by
+#   ruru-runner on an isolated internal: true network ruru-task-<id>.
 services:
-  artex:
+  ruru:
     networks:
       - default
       - runner-net
@@ -24,96 +24,96 @@ services:
       # container an operator attaches would reach :8787 and :8788.
       - capture-net
     depends_on:
-      artex-runner:
+      ruru-runner:
         condition: service_healthy
     environment:
-      ARTEX_SANDBOX: ${ARTEX_SANDBOX:-required}
-      ARTEX_RUNNER_URL: ${ARTEX_RUNNER_URL:-http://artex-runner:8789}
-      ARTEX_RUNNER_TOKEN: ${ARTEX_RUNNER_TOKEN:?Please set ARTEX_RUNNER_TOKEN in .env}
+      RURU_SANDBOX: ${RURU_SANDBOX:-required}
+      RURU_RUNNER_URL: ${RURU_RUNNER_URL:-http://ruru-runner:8789}
+      RURU_RUNNER_TOKEN: ${RURU_RUNNER_TOKEN:?Please set RURU_RUNNER_TOKEN in .env}
 
-  artex-runner:
+  ruru-runner:
     build:
       context: .
       dockerfile: Dockerfile.runner
-    image: artex-runner:local
+    image: ruru-runner:local
     networks:
       - runner-net
     volumes:
       # Only the host side of the engine socket is configurable (rootless Podman
       # exposes it under XDG_RUNTIME_DIR, issue #742). The in-container path stays
       # fixed so every deployment dials the same socket from inside the runner.
-      - ${ARTEX_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+      - ${RURU_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
       - ./data/tasks:/app/data/tasks
       - ./data/egress-audit:/app/data/egress-audit
-      # Each ARTEX_WORKER_EXTRA_BIND_ROOTS entry MUST also be identity-mounted here,
+      # Each RURU_WORKER_EXTRA_BIND_ROOTS entry MUST also be identity-mounted here,
       # read-only, at the SAME host path, so the runner can resolve the real
       # (symlink-followed) source and prove it stays inside the root. Example:
       # - /srv/kb:/srv/kb:ro
     environment:
       DOCKER_SOCK: /var/run/docker.sock
-      ARTEX_RUNNER_TOKEN: ${ARTEX_RUNNER_TOKEN:?Please set ARTEX_RUNNER_TOKEN in .env}
-      ARTEX_WORKER_IMAGE: ${ARTEX_WORKER_IMAGE:-artex-worker:local}
-      ARTEX_EGRESS_PROXY_IMAGE: ${ARTEX_EGRESS_PROXY_IMAGE:-artex-egress-proxy:local}
+      RURU_RUNNER_TOKEN: ${RURU_RUNNER_TOKEN:?Please set RURU_RUNNER_TOKEN in .env}
+      RURU_WORKER_IMAGE: ${RURU_WORKER_IMAGE:-ruru-worker:local}
+      RURU_EGRESS_PROXY_IMAGE: ${RURU_EGRESS_PROXY_IMAGE:-ruru-egress-proxy:local}
       # Extra operator bind mounts added to every worker (HOST:/mnt/extra/<subpath>[:ro], read-only, strictly under /mnt/extra outside /workspace); see .env.example.
-      ARTEX_WORKER_EXTRA_BINDS: ${ARTEX_WORKER_EXTRA_BINDS:-}
+      RURU_WORKER_EXTRA_BINDS: ${RURU_WORKER_EXTRA_BINDS:-}
       # Allowlist of host roots (comma-separated absolute paths) extra-bind sources
       # must sit under; each MUST also be identity-mounted RO into this runner (see
       # volumes). Empty => extra binds are refused. See .env.example.
-      ARTEX_WORKER_EXTRA_BIND_ROOTS: ${ARTEX_WORKER_EXTRA_BIND_ROOTS:-}
-      ARTEX_WORKSPACE_ROOT: /app/data/tasks
-      ARTEX_HOST_WORKSPACE_ROOT: ${ARTEX_HOST_WORKSPACE_ROOT:-./data/tasks}
-      ARTEX_AUDIT_ROOT: /app/data/egress-audit
-      ARTEX_HOST_AUDIT_ROOT: ${ARTEX_HOST_AUDIT_ROOT:-./data/egress-audit}
+      RURU_WORKER_EXTRA_BIND_ROOTS: ${RURU_WORKER_EXTRA_BIND_ROOTS:-}
+      RURU_WORKSPACE_ROOT: /app/data/tasks
+      RURU_HOST_WORKSPACE_ROOT: ${RURU_HOST_WORKSPACE_ROOT:-./data/tasks}
+      RURU_AUDIT_ROOT: /app/data/egress-audit
+      RURU_HOST_AUDIT_ROOT: ${RURU_HOST_AUDIT_ROOT:-./data/egress-audit}
       # Optional: host path of the key dir, used only to refuse extra binds that
       # resolve into it. Unset => derived from the host data dir (keys/ is a sibling
       # of data/). Set this only if your keys live outside the compose install dir.
-      ARTEX_HOST_KEYS_ROOT: ${ARTEX_HOST_KEYS_ROOT:-}
-      ARTEX_TASK_NET_PREFIX: ${ARTEX_TASK_NET_PREFIX:-artex-task-}
+      RURU_HOST_KEYS_ROOT: ${RURU_HOST_KEYS_ROOT:-}
+      RURU_TASK_NET_PREFIX: ${RURU_TASK_NET_PREFIX:-ruru-task-}
       # Worker filesystem policy (Linux Landlock): "enforce" (default) confines
       # every agent command and degrades with a stderr warning where the kernel
       # or runtime cannot enforce it; "required" fails such an exec closed;
       # "off" skips the policy. See docs/SANDBOX.md.
-      ARTEX_LANDLOCK: ${ARTEX_LANDLOCK:-enforce}
-      ARTEX_EGRESS_NET: ${ARTEX_EGRESS_NET:-egress-net}
-      ARTEX_TASK_DNS: ${ARTEX_TASK_DNS:-}
-      ARTEX_WORKER_KVM: ${ARTEX_WORKER_KVM:-}
-      ARTEX_WORKER_KVM_GID: ${ARTEX_WORKER_KVM_GID:-}
-      ARTEX_WORKER_MEMORY_MIB: ${ARTEX_WORKER_MEMORY_MIB:-}
+      RURU_LANDLOCK: ${RURU_LANDLOCK:-enforce}
+      RURU_EGRESS_NET: ${RURU_EGRESS_NET:-egress-net}
+      RURU_TASK_DNS: ${RURU_TASK_DNS:-}
+      RURU_WORKER_KVM: ${RURU_WORKER_KVM:-}
+      RURU_WORKER_KVM_GID: ${RURU_WORKER_KVM_GID:-}
+      RURU_WORKER_MEMORY_MIB: ${RURU_WORKER_MEMORY_MIB:-}
       # Recording proxy on capture-net. While traffic capture is on, each task's
       # egress proxy joins that network, checks a request against the task scope
       # first, then sends it through here to be recorded. Set to an empty value
       # to keep worker traffic out of the recording (the proxy then dials
       # targets directly).
-      ARTEX_CAPTURE_UPSTREAM: ${ARTEX_CAPTURE_UPSTREAM-artex:8788}
-      ARTEX_CAPTURE_NET: ${ARTEX_CAPTURE_NET:-capture-net}
+      RURU_CAPTURE_UPSTREAM: ${RURU_CAPTURE_UPSTREAM-ruru:8788}
+      RURU_CAPTURE_NET: ${RURU_CAPTURE_NET:-capture-net}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$ARTEX_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
+      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$RURU_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
       interval: 5s
       timeout: 3s
       retries: 10
     restart: unless-stopped
 
-  artex-worker:
+  ruru-worker:
     build:
       context: .
       dockerfile: Dockerfile.worker
-    image: artex-worker:local
+    image: ruru-worker:local
     profiles: ["build-only"]
 
-  artex-egress-proxy:
+  ruru-egress-proxy:
     build:
       context: .
       dockerfile: Dockerfile.egress-proxy
-    image: artex-egress-proxy:local
+    image: ruru-egress-proxy:local
     profiles: ["build-only"]
 
 networks:
   runner-net:
     internal: true
   egress-net:
-    name: ${ARTEX_EGRESS_NET:-egress-net}
+    name: ${RURU_EGRESS_NET:-egress-net}
     driver: bridge
   capture-net:
-    name: ${ARTEX_CAPTURE_NET:-capture-net}
+    name: ${RURU_CAPTURE_NET:-capture-net}
     driver: bridge
     internal: true
