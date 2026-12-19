@@ -21,8 +21,8 @@ Then open the URL it prints and paste the setup token it shows.
   **System → LLM**.
 - **Any OpenAI-compatible API** (OpenRouter, Together, Groq, a local gateway) works the same way —
   see the presets in `.env.example`, or configure it in the UI.
-- **DeepSeek model:** the quickstart uses `deepseek-chat`; override with
-  `./quickstart.sh --model deepseek-reasoner` (see <https://api-docs.deepseek.com> for current names).
+- **DeepSeek model:** the quickstart uses `deepseek-flash`; override with
+  `./quickstart.sh --model deepseek-v4-pro` (see <https://api-docs.deepseek.com> for current names).
 - **Remote VM:** the UI binds to `127.0.0.1` by default. Reach it safely with an SSH tunnel —
   `ssh -L 8787:127.0.0.1:8787 user@your-box`, then open <http://localhost:8787>. Only pass
   `--expose` to bind `0.0.0.0` if a firewall / security group restricts port 8787.
@@ -84,7 +84,7 @@ cp .env.example .env            # set POSTGRES_PASSWORD, optionally an LLM key
 #   sed -i "s|^OPENAI_API_KEY=.*|OPENAI_API_KEY=sk-your-key|" .env
 #   sed -i "s|^RURU_LLM_PROVIDER=.*|RURU_LLM_PROVIDER=openai|" .env
 #   sed -i "s|^RURU_LLM_BASE_URL=.*|RURU_LLM_BASE_URL=https://api.deepseek.com|" .env
-#   sed -i "s|^RURU_LLM_MODEL=.*|RURU_LLM_MODEL=deepseek-chat|" .env
+#   sed -i "s|^RURU_LLM_MODEL=.*|RURU_LLM_MODEL=deepseek-flash|" .env
 docker compose build ruru ruru-runner
 docker compose --profile build-only build ruru-worker ruru-egress-proxy
 docker compose up -d

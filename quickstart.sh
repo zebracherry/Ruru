@@ -13,7 +13,7 @@
 #   ./quickstart.sh                         # bring up, configure the LLM later in the UI
 #   DEEPSEEK_API_KEY=sk-xxxx ./quickstart.sh   # wire DeepSeek automatically
 #   ./quickstart.sh --deepseek sk-xxxx      # same, as a flag
-#   ./quickstart.sh --model deepseek-reasoner   # override the DeepSeek model
+#   ./quickstart.sh --model deepseek-v4-pro      # use the stronger DeepSeek model
 #   ./quickstart.sh --expose                # bind the UI to 0.0.0.0 (see the warning)
 #
 # For bug bounty / pentest on a remote VM the safe default is 127.0.0.1 + an SSH
@@ -22,7 +22,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 DEEPSEEK_KEY="${DEEPSEEK_API_KEY:-}"
-MODEL="deepseek-chat"
+MODEL="deepseek-flash"
 EXPOSE=0
 while [ $# -gt 0 ]; do
   case "$1" in
